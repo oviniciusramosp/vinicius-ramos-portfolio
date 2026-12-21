@@ -4,7 +4,7 @@
  */
 
 const snapshot = {
-  "generatedAt": "2026-12-21T03:57:17.412Z",
+  "generatedAt": "2026-12-21T14:14:20.953Z",
   "databaseId": "3812da8d81348023afe1ef676eb515f7",
   "count": 215,
   "byCity": {
