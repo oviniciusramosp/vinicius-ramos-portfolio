@@ -317,6 +317,8 @@ export type Project = {
   priority?: number;
   href?: string;
   soon?: boolean;
+  /** Has a case page, but no card on the homepage (reachable by URL only). */
+  unlisted?: boolean;
   /**
    * Legacy flat sections (used when `blocks` is absent).
    * Prefer `blocks` for full case studies with interleaved media.
@@ -341,6 +343,7 @@ const SC = '/projects/staircase';
 const HP = '/projects/hp-printables';
 const VC = '/projects/vibecheck';
 const MOOVE = '/projects/moove';
+const PEPX = '/projects/pepx';
 
 export const projects: Project[] = [
 {
@@ -1904,6 +1907,207 @@ export const projects: Project[] = [
     soon: true,
     sections: [],
   },
+  {
+    slug: 'pepx',
+    title: 'PepX',
+    year: '2026',
+    tags: ['MOBILE'],
+    summary:
+      'A private iPhone app for tracking peptide, GLP-1 and hormone protocols: doses, injection sites, inventory and lab results in one place, with no account.',
+    /** Not on the homepage for now. Remove this line to show the card. */
+    unlisted: true,
+    cover: `${PEPX}/cover.jpg`,
+    imageFit: 'cover',
+    size: 'wide',
+    priority: 80,
+    href: '/projects/pepx',
+    nextSlug: 'crypto-bros',
+    sections: [
+      {
+        title: 'One place for the whole routine',
+        paragraphs: [
+          'Following a protocol means keeping track of what to take, when, how much and where it was last applied. PepX puts that record in one iPhone app for people who use peptides, GLP-1 medication or hormone therapy.',
+          'The home screen answers the daily question first: when the next dose is due. The last dose, its amount and its injection site sit right beside it.',
+        ],
+      },
+      {
+        title: 'Logging a dose on a body map',
+        paragraphs: [
+          'Injection sites need to rotate, and a list of names makes that hard to picture. In PepX, the site is picked on a body map that marks where the last dose was applied.',
+          'Amount, date and time share the same sheet, so the whole entry happens in one place.',
+        ],
+      },
+      {
+        title: 'Plans that change over time',
+        paragraphs: [
+          'Many protocols increase the dose in steps. Each protocol shows the current dose and the upcoming ones with their start dates, along with its schedule and history.',
+          'Vial inventory, lab results, body measurements and progress photos live in the same app, next to the doses they relate to.',
+        ],
+      },
+      {
+        title: 'Private by default',
+        paragraphs: [
+          'Health records are personal, so PepX has no account and no login. Entries stay on the iPhone, the app works offline, and Face ID can protect it.',
+          'Reminders are discreet too. They do not reveal what is being tracked unless the person chooses to show it.',
+        ],
+      },
+      {
+        title: 'Three languages, more than one screen',
+        paragraphs: [
+          'PepX is available in English, Portuguese and Spanish. Widgets bring the next dose to the Home Screen and Lock Screen, an Apple Watch app shows and logs doses from the wrist, and syncing with Apple Health is optional.',
+        ],
+      },
+      {
+        title: 'On the App Store',
+        paragraphs: [
+          'PepX launched on the App Store in June 2026. It is a personal journal: it records what people enter and does not recommend doses or replace medical advice.',
+        ],
+      },
+    ],
+    blocks: [
+      {
+        type: 'bento',
+        cells: [
+          {
+            kind: 'device-3d',
+            span: '2x2',
+            screen: `${PEPX}/screen-home.jpg`,
+            alt: 'PepX home screen on a 3D iPhone, with the next and last dose of a protocol',
+          },
+          {
+            kind: 'image',
+            src: `${PEPX}/app-icon.png`,
+            alt: 'PepX app icon',
+            span: '1x1',
+            fit: 'contain',
+            padded: true,
+          },
+          {
+            kind: 'image',
+            src: `${PEPX}/next-dose.png`,
+            alt: 'Countdown to the next dose, with its date and amount',
+            span: '1x1',
+            fit: 'cover',
+            objectPosition: 'left center',
+          },
+          {
+            kind: 'image',
+            src: `${PEPX}/body-map.jpg`,
+            alt: 'Body map with injection sites and the right side of the abdomen selected',
+            span: '2x2',
+            fit: 'cover',
+          },
+          {
+            kind: 'image',
+            src: `${PEPX}/dose-forms.png`,
+            alt: 'Illustrations of a vial, an injection pen, a nasal spray, capsules and a topical pump',
+            span: '2x1',
+            fit: 'contain',
+            padded: true,
+          },
+        ],
+      },
+      {
+        type: 'section',
+        title: 'One place for the whole routine',
+        paragraphs: [
+          'Following a protocol means keeping track of what to take, when, how much and where it was last applied. **PepX** puts that record in one iPhone app for people who use peptides, GLP-1 medication or hormone therapy.',
+          'The home screen answers the daily question first: when the next dose is due. The last dose, its amount and its injection site sit right beside it.',
+        ],
+      },
+      {
+        type: 'section',
+        title: 'Logging a dose on a body map',
+        paragraphs: [
+          'Injection sites need to rotate, and a list of names makes that hard to picture. In PepX, the site is picked on a **body map** that marks where the last dose was applied.',
+          'Amount, date and time share the same sheet, so the whole entry happens in one place.',
+        ],
+      },
+      {
+        type: 'section',
+        title: 'Plans that change over time',
+        paragraphs: [
+          'Many protocols increase the dose in steps. Each protocol shows the **current dose** and the **upcoming ones** with their start dates, along with its schedule and history.',
+          'Vial inventory, lab results, body measurements and progress photos live in the same app, next to the doses they relate to.',
+        ],
+      },
+      {
+        type: 'scroll-gallery',
+        theme: 'dark',
+        short: true,
+        entrance: false,
+        ariaLabel: 'PepX app screens',
+        items: (
+          [
+            ['app-home.png', 'PepX home screen with the next and last dose'],
+            ['app-log-dose.png', 'PepX dose log with the body map, amount, date and time'],
+            ['app-protocol.png', 'PepX protocol with the current dose and the upcoming ones'],
+            ['app-bloodwork.png', 'PepX list of lab results'],
+          ] as const
+        ).map(([file, alt], i) => ({
+          id: `pepx-app-${i + 1}`,
+          kind: 'device' as const,
+          image: `${PEPX}/${file}`,
+          imageAlt: alt,
+          label: alt,
+        })),
+      },
+      {
+        type: 'section',
+        title: 'Private by default',
+        paragraphs: [
+          'Health records are personal, so PepX has **no account and no login**. Entries stay on the iPhone, the app works offline, and Face ID can protect it.',
+          'Reminders are discreet too. They do not reveal what is being tracked unless the person chooses to show it.',
+        ],
+      },
+      {
+        type: 'section',
+        title: 'Three languages, more than one screen',
+        paragraphs: [
+          'PepX is available in **English, Portuguese and Spanish**. Widgets bring the next dose to the Home Screen and Lock Screen, an **Apple Watch** app shows and logs doses from the wrist, and syncing with **Apple Health** is optional.',
+        ],
+      },
+      {
+        type: 'gallery',
+        layout: 'triple',
+        images: [
+          {
+            src: `${PEPX}/app-log-dose.png`,
+            alt: 'PepX dose log in English',
+            fit: 'contain',
+            aspect: '0.486',
+            /** Already in the screens slider above */
+            hideOn: 'mobile',
+          },
+          {
+            src: `${PEPX}/lang-pt.png`,
+            alt: 'PepX dose log in Portuguese',
+            fit: 'contain',
+            aspect: '0.486',
+          },
+          {
+            src: `${PEPX}/lang-es.png`,
+            alt: 'PepX dose log in Spanish',
+            fit: 'contain',
+            aspect: '0.486',
+          },
+        ],
+      },
+      {
+        type: 'section',
+        title: 'On the App Store',
+        paragraphs: [
+          'PepX launched on the App Store in **June 2026**. It is a personal journal: it records what people enter and does not recommend doses or replace medical advice.',
+        ],
+        cta: {
+          label: 'App Store',
+          eyebrow: 'Download on the',
+          href: 'https://apps.apple.com/us/app/pepx-peptide-tracker/id6763190667',
+          icon: 'apple',
+        },
+      },
+    ],
+  },
 ];
 
 export function getProject(slug: string) {
@@ -1916,7 +2120,7 @@ export function getPublishedProjects() {
 }
 
 export function getHomeProjects() {
-  return projects;
+  return projects.filter((p) => !p.unlisted);
 }
 
 /** Unique tags in first-seen order across homepage projects (filter chips). */

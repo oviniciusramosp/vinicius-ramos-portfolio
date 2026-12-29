@@ -232,8 +232,14 @@ describe('project helpers', () => {
     expect(getProject('does-not-exist')).toBeUndefined();
   });
 
-  it('getHomeProjects returns the full list', () => {
-    expect(getHomeProjects()).toBe(projects);
+  it('getHomeProjects keeps the order and leaves out unlisted projects', () => {
+    expect(getHomeProjects()).toEqual(projects.filter((p) => !p.unlisted));
+  });
+
+  it('pepx has a case page but no homepage card', () => {
+    const slugs = (list: typeof projects) => list.map((p) => p.slug);
+    expect(slugs(getPublishedProjects())).toContain('pepx');
+    expect(slugs(getHomeProjects())).not.toContain('pepx');
   });
 
   it('getHomeFilterTags returns unique tags in first-seen order', () => {
@@ -244,7 +250,7 @@ describe('project helpers', () => {
     // Reconstruct expected order without Set shortcut in production code path
     const expected: string[] = [];
     const seen = new Set<string>();
-    for (const project of projects) {
+    for (const project of getHomeProjects()) {
       for (const tag of project.tags) {
         if (seen.has(tag)) continue;
         seen.add(tag);
