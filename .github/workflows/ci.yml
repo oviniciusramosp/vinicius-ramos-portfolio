@@ -3,6 +3,9 @@ name: CI
 on:
   pull_request:
     branches: [main, master]
+  # Publishing no longer runs the tests, so pushes to main run them here.
+  push:
+    branches: [main, master]
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}

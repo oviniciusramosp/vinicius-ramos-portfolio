@@ -1,19 +1,20 @@
 # Vinicius Ramos · Portfolio
 
-Static rebuild of [viniciusramos.com](https://viniciusramos.com/) using **Astro** for reusable components and **GitHub Pages** deployment.
+Static rebuild of [viniciusramos.com](https://viniciusramos.com/) using **Astro** for reusable components, hosted on **Cloudflare Pages**.
 
 ## Stack
 
 - **Astro 7** — static site generation, file-based routing, component islands
 - **TypeScript** — typed content models (`src/data/*`)
 - **CSS design tokens** — fonts, colors, radii, motion (`src/styles/tokens.css`)
-- **GitHub Actions** — auto-deploy on push to `main`
+- **Cloudflare Pages** — builds and publishes on every push to `main`
+- **GitHub Actions** — tests and a daily check of the live site
 
 Why Astro (vs plain HTML or SPA frameworks):
 
 - Reusable `.astro` components without shipping a heavy client runtime
 - Perfect fit for content-heavy portfolios
-- First-class static output for GitHub Pages
+- First-class static output for any host
 - Easy to grow with React/Vue islands later if needed
 
 ## Project structure
@@ -25,8 +26,8 @@ src/
   layouts/        # BaseLayout
   pages/          # routes → index, resume, contact, projects/[slug]
   styles/         # tokens + global CSS
-public/           # static assets, .nojekyll
-.github/workflows # GitHub Pages deploy
+public/           # static assets
+.github/workflows # tests, daily site check
 ```
 
 ## Local development
@@ -41,33 +42,19 @@ npm run build    # output → dist/
 npm run preview  # preview production build
 ```
 
-## GitHub Pages setup
+## Hosting (Cloudflare Pages)
 
-1. Push this repo to GitHub.
-2. **Settings → Pages → Build and deployment → Source:** GitHub Actions.
-3. On push to `main`, `.github/workflows/deploy.yml` builds and deploys `dist/`.
+Project `vinicius-ramos-portfolio`, in the same Cloudflare account that holds the domain. It is connected to this
+repo:
 
-### Custom domain (`viniciusramos.com`)
+- Push to `main`: runs `npm run build` and publishes `dist/`.
+- Push to another branch: publishes a preview at its own `*.vinicius-ramos-portfolio.pages.dev` address.
+- Rollback: **Deployments** in the project, then **Rollback to this deployment**.
 
-`astro.config.mjs` already uses:
+`viniciusramos.com` and `www.viniciusramos.com` are custom domains of the project. Both are proxied CNAME records to
+`vinicius-ramos-portfolio.pages.dev`, and Cloudflare issues and renews their certificates.
 
-```js
-site: 'https://viniciusramos.com',
-base: '/',
-```
-
-1. In the repo, **Settings → Pages → Custom domain**, add `viniciusramos.com`.
-2. Point DNS (A/CNAME) to GitHub Pages as documented by GitHub.
-3. Optionally add `public/CNAME` with the domain.
-
-### Project site (`username.github.io/repo-name`)
-
-Change `astro.config.mjs`:
-
-```js
-site: 'https://username.github.io',
-base: '/repo-name',
-```
+Unknown addresses get `src/pages/404.astro`. Without it, Cloudflare Pages answers them with the home page.
 
 ## Content editing
 
