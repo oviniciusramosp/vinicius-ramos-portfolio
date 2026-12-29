@@ -2,9 +2,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// GitHub Pages:
-// - Custom domain (viniciusramos.com): base = '/'
-// - Project pages (user.github.io/repo): base = '/repo-name/'
+// Hosted on Cloudflare Pages at the domain root.
 //
 // Images: local rasters under src/assets are optimized at build (Sharp → AVIF/WebP).
 // Remaining Framer CDN covers are authorized so build can re-encode them too

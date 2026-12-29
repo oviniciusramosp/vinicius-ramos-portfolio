@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import { site } from '../data/site';
+
+// Cloudflare Pages serves this file, with status 404, for any unknown address.
+// Without it, unknown addresses answer 200 with the home page.
+const pageTitle = `${site.name} · Page Not Found`;
+---
+
+<BaseLayout
+  title={pageTitle}
+  description="This page does not exist."
+  robots="noindex, follow"
+>
+  <section class="not-found">
+    <h1 class="display-title">PAGE NOT FOUND</h1>
+    <Button href="/" label="Back to Home" />
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    min-height: 70vh;
+    padding: 120px 24px 64px;
+    text-align: center;
+  }
+</style>
