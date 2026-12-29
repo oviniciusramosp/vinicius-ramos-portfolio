@@ -5,8 +5,8 @@ name: Site check
 
 on:
   schedule:
-    # 10:23 UTC, 07:23 in São Paulo
-    - cron: '23 10 * * *'
+    # 06:23 UTC, 03:23 in São Paulo (GitHub often starts these hours late)
+    - cron: '23 6 * * *'
   workflow_dispatch:
   # Tries the check itself when it changes.
   pull_request:
@@ -23,12 +23,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # A host known to be healthy: proves the check can pass.
       - name: Check the check
         if: github.event_name == 'pull_request'
-        run: MIN_DAYS=1 scripts/check-site.sh pages.github.com || true
+        run: MIN_DAYS=1 scripts/check-site.sh pages.github.com
 
       - name: Check site
         run: scripts/check-site.sh

@@ -9,18 +9,18 @@ set -uo pipefail
 MIN_DAYS="${MIN_DAYS:-20}"
 if [ $# -eq 0 ]; then set -- viniciusramos.com www.viniciusramos.com; fi
 
-problems=0
 problem() {
   echo "::error title=$1::$2"
   problems=$((problems + 1))
 }
 
-for host in "$@"; do
+check() {
+  local host="$1" problems=0 ips other cert end days out
   echo "== $host"
 
   # GitHub can only renew the certificate while the names point straight at
   # GitHub Pages. With the Cloudflare proxy on, renewal fails without a warning.
-  ips="$(dig +short +time=5 +tries=3 A "$host" @1.1.1.1 | grep -E '^[0-9.]+$')"
+  ips="$(dig +short +time=3 +tries=2 A "$host" @1.1.1.1 | grep -E '^[0-9.]+$')"
   if [ -z "$ips" ]; then
     problem "DNS" "$host has no A record"
   else
@@ -30,7 +30,7 @@ for host in "$@"; do
   fi
 
   # Read the certificate even when it is expired or for another name.
-  cert="$(timeout 30 openssl s_client -connect "$host:443" -servername "$host" </dev/null 2>/dev/null | openssl x509 2>/dev/null)"
+  cert="$(timeout 10 openssl s_client -connect "$host:443" -servername "$host" </dev/null 2>/dev/null | openssl x509 2>/dev/null)"
   if [ -z "$cert" ]; then
     problem "Certificate" "$host served no certificate"
   else
@@ -46,13 +46,24 @@ for host in "$@"; do
   fi
 
   # Follows redirects and verifies TLS, as a browser does.
-  if out="$(curl -sSL --retry 3 --retry-all-errors --retry-delay 10 -m 30 -o /dev/null -w '%{http_code} %{url_effective}' "https://$host/" 2>&1)"; then
+  if out="$(curl -sSL --retry 2 --retry-all-errors --retry-delay 5 -m 10 -o /dev/null -w '%{http_code} %{url_effective}' "https://$host/" 2>&1)"; then
     echo "HTTP: $out"
     [ "${out%% *}" = "200" ] || problem "Site" "https://$host/ answered $out"
   else
-    problem "Site" "https://$host/ did not open: $(echo "$out" | tail -n 1)"
+    problem "Site" "https://$host/ did not open: $(echo "$out" | grep "^curl:" | tail -n 1)"
   fi
-done
+  [ "$problems" -eq 0 ]
+}
 
-echo "Problems: $problems"
-[ "$problems" -eq 0 ]
+# All hosts at once, each into its own file so the output stays readable.
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+pids=()
+for host in "$@"; do
+  check "$host" >"$tmp/$host" 2>&1 &
+  pids+=("$!")
+done
+failed=0
+for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+for host in "$@"; do cat "$tmp/$host"; done
+exit "$failed"
