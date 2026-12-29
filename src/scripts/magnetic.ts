@@ -141,12 +141,10 @@ function startLoop(state: MagneticState) {
 
 /**
  * Bind magnetic spring offset to one shell element.
- * Use for dynamically created targets (e.g. Leaflet map pins).
  *
  * Shell = fixed hit area; [data-magnetic-visual] (or shell) receives translate3d.
- * Pointer listeners use capture so map/canvas parents don't swallow moves.
  */
-export function bindMagnetic(el: HTMLElement) {
+function bindMagnetic(el: HTMLElement) {
   if (el.dataset.magneticReady === 'true') return;
   el.dataset.magneticReady = 'true';
 
@@ -200,11 +198,11 @@ export function bindMagnetic(el: HTMLElement) {
     startLoop(state);
   };
 
-  // Capture phase: more reliable over Leaflet panes
+  // Capture phase: more reliable than listening on the target
   el.addEventListener('pointerenter', onEnter);
   el.addEventListener('pointermove', onMove, { capture: true });
   el.addEventListener('pointerleave', onLeave);
-  // Fallback if pointerleave is flaky after map interactions
+  // Fallback if pointerleave is missed
   el.addEventListener('pointercancel', onLeave);
 }
 
