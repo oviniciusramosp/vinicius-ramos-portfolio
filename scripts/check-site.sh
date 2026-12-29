@@ -15,18 +15,16 @@ problem() {
 }
 
 check() {
-  local host="$1" problems=0 ips other cert end days out
+  local host="$1" problems=0 ips cert end days out
   echo "== $host"
 
-  # GitHub can only renew the certificate while the names point straight at
-  # GitHub Pages. With the Cloudflare proxy on, renewal fails without a warning.
+  # The site is on Cloudflare Pages, whose addresses can change: only check
+  # that the name resolves.
   ips="$(dig +short +time=3 +tries=2 A "$host" @1.1.1.1 | grep -E '^[0-9.]+$')"
   if [ -z "$ips" ]; then
     problem "DNS" "$host has no A record"
   else
     echo "A: $(echo $ips)"
-    other="$(echo "$ips" | grep -vE '^185\.199\.(108|109|110|111)\.153$')"
-    [ -n "$other" ] && problem "DNS" "$host points outside GitHub Pages: $(echo $other)"
   fi
 
   # Read the certificate even when it is expired or for another name.
