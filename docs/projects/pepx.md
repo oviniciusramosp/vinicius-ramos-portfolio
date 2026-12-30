@@ -22,11 +22,14 @@ teste "pepx has a case page but no homepage card" e, se fizer sentido, a cadeia 
 | Arquivo | Origem (repositório do app) |
 |---|---|
 | `app-*.png`, `lang-*.png` | `AppStore/raw/`, as mesmas telas da loja, com moldura |
-| `screen-home.jpg`, `next-dose.png`, `body-map.jpg` | recortes dessas telas |
-| `weight-chart.png` | gráfico de peso da tela Progress (app 2.8.4, dados de demonstração), recortado para o formato vertical |
+| `screen-home.jpg`, `next-dose.png` | recortes dessas telas |
 | `app-icon.png` | ícone que está na loja hoje |
-| `dose-forms.png` | as nove ilustrações de `assets/dosages/`, na escala dos cards da Home do app (imagem inteira na mesma altura, sem recortar antes) |
+| `dose-forms.png` | as nove ilustrações de `assets/dosages/`, na escala dos cards da Home do app, em uma fila que se repete sem emenda (card em marquee) |
 | `cover.jpg` | `AppStore/promo/en/` (capa do card e imagem de compartilhamento) |
+
+O gráfico de peso (`WeightChart.astro`) e o corpo humano (`BodyMap.astro`, contorno em `src/data/pepx-body.txt`) são
+desenhados em código, com as animações do app: a entrada do gráfico e o ponto pulsando. Os dados do gráfico são os da
+demonstração do app.
 
 ## Quando sair uma versão nova
 

@@ -65,6 +65,7 @@ function collectBlockSrcs(
         if ('front' in cell) push(cell.front);
       }
       if (cell.kind === 'device-3d') push(cell.screen);
+      if (cell.kind === 'marquee') push(cell.src);
       if (cell.kind === 'social-fan') {
         for (const image of cell.images) push(image.src);
       }

@@ -1,0 +1,276 @@
+---
+/**
+ * PepX weight chart, redrawn from the app's Progress screen (demo data).
+ *
+ * Title and legend are text at the ends of the card and the plot takes the full width,
+ * so no card size crops them. In narrow cards the plot stops shrinking and shows fewer
+ * days instead, to keep its labels readable.
+ *
+ * Entrance as in the app (`WeightChart.tsx`): the line draws itself in 900ms while the
+ * points appear one after the other, 50ms apart. Plays once, when the card is in view.
+ */
+interface Props {
+  alt: string;
+}
+
+const { alt } = Astro.props;
+
+const DURATION = 900;
+const POINT_DELAY = 50;
+const POINT_APPEAR = 220;
+const DOT = 11.5;
+
+/** Weights, in the pixels of the app capture this was traced from */
+const points: [number, number][] = [
+  [27, 685.3], [62.5, 685.3], [116, 687.1], [151.5, 696.6], [205, 692.9], [240, 706.1],
+  [293.5, 708], [329, 708], [382.5, 719.3], [418, 715.5], [471, 731], [506.5, 730.6],
+  [560, 732.5], [595.5, 742], [649, 740.1],
+];
+
+/** Monotone cubic path (d3 `curveMonotoneX`, the app's curve) */
+function monotonePath(p: [number, number][]) {
+  const slope = p.slice(1).map(([x, y], i) => (y - p[i][1]) / (x - p[i][0]));
+  const tangent = p.map((_, i) => {
+    if (i === 0) return slope[0];
+    if (i === p.length - 1) return slope[i - 1];
+    const [a, b] = [slope[i - 1], slope[i]];
+    if (a * b <= 0) return 0;
+    const h0 = p[i][0] - p[i - 1][0];
+    const h1 = p[i + 1][0] - p[i][0];
+    const mean = (a * h1 + b * h0) / (h0 + h1);
+    return Math.sign(a) * Math.min(Math.abs(a), Math.abs(b), Math.abs(mean) / 2) * 2;
+  });
+  return p.reduce((d, [x, y], i) => {
+    if (i === 0) return `M${x} ${y}`;
+    const [px, py] = p[i - 1];
+    const dx = (x - px) / 3;
+    const c = [px + dx, py + dx * tangent[i - 1], x - dx, y - dx * tangent[i], x, y];
+    return `${d}C${c.map((n) => n.toFixed(1)).join(' ')}`;
+  }, '');
+}
+/** The line comes from a point outside the card */
+const line = monotonePath([[-26, 672], ...points]);
+
+/** Moment (ms) when the eased progress of the line (ease in-out quad) reaches `p` */
+const timeAt = (p: number) =>
+  DURATION * (p < 0.5 ? Math.sqrt(p / 2) : 1 - Math.sqrt((1 - p) / 2));
+const dots = points.map(([x, y], i) => {
+  const from = timeAt((i * POINT_DELAY) / DURATION);
+  const to = timeAt(Math.min(1, (i * POINT_DELAY + POINT_APPEAR) / DURATION));
+  return { x, y, style: `--delay:${Math.round(from)}ms;--time:${Math.round(to - from)}ms` };
+});
+
+/** One day of the capture, in pixels */
+const DAY = 17.76;
+const LAST_DAY = 666.6;
+const day = (ago: number) => +(LAST_DAY - ago * DAY).toFixed(1);
+const PINK = '#ff699d';
+const PURPLE = '#a789fa';
+const YELLOW = '#ffca00';
+/** Doses of a day are stacked: `row` 0 is the first one */
+const doses = [
+  ...Array.from({ length: 38 }, (_, i) => ({
+    x: day(i),
+    row: 0,
+    color: i === 36 ? PURPLE : PINK,
+  })),
+  ...[80.4, 204.8, 453.4, 577.7].map((x) => ({ x, row: 1, color: YELLOW })),
+  ...[133.7, 240.2, 293.6, 346.8, 400.1, 506.7, 559.9, 613.2].map((x) => ({
+    x,
+    row: 1,
+    color: PURPLE,
+  })),
+  ...[80.4, 453.4].map((x) => ({ x, row: 2, color: PURPLE })),
+].sort((a, b) => a.x - b.x);
+
+const weights = [
+  { label: '100', y: 493 },
+  { label: '95', y: 587.5 },
+  { label: '90', y: 682 },
+  { label: '85', y: 776.5 },
+  { label: '', y: 871 },
+];
+const legend = [
+  { label: 'Semaglutide', color: YELLOW },
+  { label: 'BPC-157', color: PINK },
+  { label: 'TB-500', color: PURPLE },
+];
+---
+
+<div class="weight-chart" data-weight-chart>
+  <p class="weight-chart__title">Weight</p>
+  <div class="weight-chart__plot">
+    <svg viewBox="0 474 803 466" role="img" aria-label={alt}>
+      <g class="weight-chart__grid">
+        {weights.map(({ y }) => <line x1="-10" x2="684" y1={y} y2={y} />)}
+        <line x1="684" x2="684" y1="493" y2="871" />
+      </g>
+      <g class="weight-chart__labels">
+        {weights.map(({ label, y }) => label && <text x="756" y={y + 11} text-anchor="end">{label}</text>)}
+        <g text-anchor="middle">
+          <text class="weight-chart__date-1" x="131" y="928">Nov 29</text>
+          <text class="weight-chart__date-2" x="338" y="928">Dec 11</text>
+          <text x="543" y="928">Dec 23</text>
+        </g>
+      </g>
+      {doses.map(({ x, row, color }) => <circle cx={x} cy={516.5 + row * 30} r={DOT} fill={color} />)}
+      <path class="weight-chart__line" d={line} pathLength="1" />
+      {dots.map(({ x, y, style }) => (
+        <circle class="weight-chart__point" cx={x} cy={y} r={DOT} style={style} />
+      ))}
+    </svg>
+  </div>
+  <ul class="weight-chart__legend">
+    {legend.map(({ label, color }) => <li style={`--dot: ${color}`}>{label}</li>)}
+  </ul>
+</div>
+
+<style>
+  .weight-chart {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    padding-block: 16px;
+    background: linear-gradient(#212120, #29351e);
+  }
+
+  .weight-chart__title,
+  .weight-chart__legend {
+    flex: none;
+    margin: 0;
+    padding-inline: 16px;
+    font-size: 11px;
+    line-height: 14px;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  .weight-chart__title {
+    font-family: var(--font-mono);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .weight-chart__plot {
+    display: flex;
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .weight-chart svg {
+    flex: none;
+    width: max(100%, 260px);
+    height: auto;
+    max-height: 100%;
+  }
+
+  .weight-chart__grid line {
+    stroke: rgba(255, 255, 255, 0.1);
+    stroke-width: 1.5;
+  }
+
+  .weight-chart__labels {
+    font-family: var(--font-mono);
+    font-size: 32px;
+    fill: rgba(255, 255, 255, 0.5);
+  }
+
+  .weight-chart__line {
+    fill: none;
+    stroke: #67fb00;
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .weight-chart__point {
+    fill: #67fb00;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* A date that the narrow plot would cut in half is left out */
+  @container (max-width: 240px) {
+    .weight-chart__date-1 {
+      display: none;
+    }
+  }
+
+  @container (max-width: 172px) {
+    .weight-chart__date-2 {
+      display: none;
+    }
+  }
+
+  .weight-chart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    font-family: var(--font-body);
+    list-style: none;
+  }
+
+  .weight-chart__legend li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .weight-chart__legend li::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--dot);
+  }
+
+  /* `is-waiting` is set by the script, so the chart is complete without it */
+  .weight-chart.is-waiting .weight-chart__line {
+    visibility: hidden;
+  }
+
+  .weight-chart.is-waiting .weight-chart__point {
+    opacity: 0;
+  }
+
+  .weight-chart.is-drawing .weight-chart__line {
+    stroke-dasharray: 1 1;
+    animation: weight-line 900ms cubic-bezier(0.455, 0.03, 0.515, 0.955) both;
+  }
+
+  .weight-chart.is-drawing .weight-chart__point {
+    animation: weight-point var(--time) linear var(--delay) both;
+  }
+
+  @keyframes weight-line {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes weight-point {
+    from {
+      opacity: 0;
+      transform: scale(0);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+</style>
+
+<script>
+  import { bootWeightCharts } from '../scripts/weight-chart';
+
+  bootWeightCharts();
+  document.addEventListener('astro:page-load', bootWeightCharts);
+</script>
