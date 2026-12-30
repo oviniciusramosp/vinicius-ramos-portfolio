@@ -36,10 +36,10 @@ const SOON_BG = 'rgba(255, 255, 255, 0.2)';
  * Size / border: keep Framer-mapped springs — mode morphs stay smooth.
  * (critically damped-ish: damp ≈ 2√stiff)
  */
-const POS_STIFF = 1400;
-const POS_DAMP = 78;
-const SIZE_STIFF = 500;
-const SIZE_DAMP = 60;
+export const POS_STIFF = 1400;
+export const POS_DAMP = 78;
+export const SIZE_STIFF = 500;
+export const SIZE_DAMP = 60;
 const BORDER_STIFF = 500;
 const BORDER_DAMP = 60;
 
@@ -92,7 +92,14 @@ function clamp(n: number, min: number, max: number) {
   return Math.max(min, Math.min(max, n));
 }
 
-function springStep(
+/**
+ * Longest slice the springs integrate at once. The stiffest one (position)
+ * diverges above ~21ms, i.e. whenever rAF runs below ~48fps. Safari does that
+ * in Low Power Mode (30fps) and under load, which flung the cursor off-screen.
+ */
+const MAX_SPRING_STEP = 1 / 120;
+
+export function springStep(
   current: number,
   target: number,
   velocity: number,
@@ -100,9 +107,14 @@ function springStep(
   damp: number,
   dt: number,
 ) {
-  const a = -stiff * (current - target) - damp * velocity;
-  const v = velocity + a * dt;
-  const c = current + v * dt;
+  const steps = Math.max(1, Math.ceil(dt / MAX_SPRING_STEP));
+  const h = dt / steps;
+  let c = current;
+  let v = velocity;
+  for (let i = 0; i < steps; i++) {
+    v += (-stiff * (c - target) - damp * v) * h;
+    c += v * h;
+  }
   return { value: c, velocity: v };
 }
 
