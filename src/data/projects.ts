@@ -2000,10 +2000,9 @@ export const projects: Project[] = [
           {
             kind: 'image',
             src: `${PEPX}/dose-forms.png`,
-            alt: 'Illustrations of a vial, an injection pen, a nasal spray, capsules and a topical pump',
+            alt: 'Illustrations of a vial, two syringes, an injection pen, a nasal spray, a topical pump, capsules, tablets and powder',
             span: '2x1',
             fit: 'contain',
-            padded: true,
           },
         ],
       },

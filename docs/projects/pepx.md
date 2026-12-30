@@ -24,7 +24,7 @@ teste "pepx has a case page but no homepage card" e, se fizer sentido, a cadeia 
 | `app-*.png`, `lang-*.png` | `AppStore/raw/`, as mesmas telas da loja, com moldura |
 | `screen-home.jpg`, `next-dose.png`, `body-map.jpg` | recortes dessas telas |
 | `app-icon.png` | ícone que está na loja hoje |
-| `dose-forms.png` | ilustrações de `assets/dosages/` |
+| `dose-forms.png` | as nove ilustrações de `assets/dosages/`, na escala dos cards da Home do app (imagem inteira na mesma altura, sem recortar antes) |
 | `cover.jpg` | `AppStore/promo/en/` (capa do card e imagem de compartilhamento) |
 
 ## Quando sair uma versão nova
