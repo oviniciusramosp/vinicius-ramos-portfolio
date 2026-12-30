@@ -191,7 +191,9 @@ function ensureMask(): MaskEls {
     root.id = 'page-mask';
     root.className = 'page-mask is-idle';
     root.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(root);
+    // On <html>, not <body>: ClientRouter replaces the body, and re-inserting the
+    // plate makes WebKit rebuild its layer, exposing the old page mid-transition.
+    document.documentElement.appendChild(root);
   }
 
   if (!root.querySelector('.page-mask__stage')) {
@@ -456,7 +458,9 @@ function setRevealMode(stage: HTMLElement, circle: HTMLElement, label: HTMLEleme
 
 function resetModes(stage: HTMLElement, circle: HTMLElement, label: HTMLElement) {
   stage.classList.remove('is-cover-mode', 'is-reveal-mode');
-  clearPlateMask(stage);
+  // Leave the open hole in place: WebKit can drop the mask a few frames before it
+  // hides the plate, flashing solid blue (reads as the circle opening twice).
+  // setCoverMode clears it on the next navigation, when the plate is transparent.
   stage.style.background = 'transparent';
   circle.style.mixBlendMode = 'normal';
   label.style.mixBlendMode = 'normal';
@@ -601,7 +605,7 @@ async function transitionIn(gen: number) {
 
   if (gen !== navGeneration) return;
 
-  // Teardown — hide first so clearing the mask never flashes a solid plate
+  // Teardown — hide the plate; resetModes keeps the hole open (see there)
   stage.style.opacity = '0';
   root.classList.remove('is-active', 'is-out', 'is-in');
   root.classList.add('is-idle');

@@ -140,23 +140,6 @@ const jsonLdPayload =
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <!--
-      Transition plate covers navbar + banner (z-index above both).
-      Label = clicked target word; circle always covers the viewport.
-      transition:persist keeps the plate across ClientRouter body swaps.
-    -->
-    <div
-      id="page-mask"
-      class="page-mask is-idle"
-      transition:persist="page-mask"
-      aria-hidden="true"
-    >
-      <div class="page-mask__stage">
-        <div class="page-mask__circle" aria-hidden="true"></div>
-      </div>
-      <div class="page-mask__label" aria-hidden="true"></div>
-    </div>
-
     <div class="page-shell">
       {showHeader && <Header />}
       {showBanner && site.banner && (
