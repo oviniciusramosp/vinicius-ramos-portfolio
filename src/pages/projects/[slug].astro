@@ -9,6 +9,8 @@ import ScrollGallery from '../../components/ScrollGallery.astro';
 import DeckSlider from '../../components/DeckSlider.astro';
 import SocialFan from '../../components/SocialFan.astro';
 import Device3D from '../../components/Device3D.astro';
+import WeightChart from '../../components/WeightChart.astro';
+import BodyMap from '../../components/BodyMap.astro';
 import NextProject from '../../components/NextProject.astro';
 import OptimizedImg from '../../components/OptimizedImg.astro';
 import {
@@ -117,6 +119,7 @@ function cellClass(cell: CaseBentoCell) {
   if (cell.kind === 'social-fan') parts.push('case-bento__cell--social-fan');
   if (cell.kind === 'device-3d') parts.push('case-bento__cell--device-3d');
   if (cell.kind === 'icon-set') parts.push('case-bento__cell--icon-set');
+  if (cell.kind === 'marquee') parts.push('case-bento__cell--marquee');
   if (cell.surface === 'light') parts.push('case-bento__cell--light');
   if (cell.surface === 'brand') parts.push('case-bento__cell--brand');
   return parts.join(' ');
@@ -243,6 +246,32 @@ const jsonLd = jsonLdGraph([
                           poster={cell.poster}
                           framing={cell.framing}
                         />
+                      </div>
+                    ) : cell.kind === 'weight-chart' ? (
+                      <div class={cellClass(cell)}>
+                        <WeightChart alt={cell.alt} />
+                      </div>
+                    ) : cell.kind === 'body-map' ? (
+                      <div class={cellClass(cell)}>
+                        <BodyMap alt={cell.alt} />
+                      </div>
+                    ) : cell.kind === 'marquee' ? (
+                      <div class={cellClass(cell)}>
+                        <div class="case-bento__marquee">
+                          {/* 4 copies: moving by one always leaves the widest card full */}
+                          {[0, 1, 2, 3].map((copy) => (
+                            <div aria-hidden={copy > 0 ? 'true' : undefined}>
+                              <OptimizedImg
+                                src={cell.src}
+                                alt={copy > 0 ? '' : cell.alt}
+                                widths={[800, 1300, 2600]}
+                                sizes="(max-width: 1193px) 660px, 1300px"
+                                loading="eager"
+                                objectFit="contain"
+                              />
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     ) : cell.kind === 'icon-set' ? (
                       <div class={cellClass(cell)}>
@@ -1673,6 +1702,55 @@ const jsonLd = jsonLdGraph([
   @media (prefers-reduced-motion: reduce) {
     .case-bento__cell--spin img {
       animation: none;
+    }
+  }
+
+  /* Endless strip: the track moves by exactly one of its copies */
+  .case-bento__cell--marquee {
+    justify-content: flex-start;
+  }
+
+  .case-bento__marquee {
+    display: flex;
+    flex: none;
+    height: 68%;
+    animation: case-bento-marquee 40s linear infinite;
+  }
+
+  .case-bento__marquee > div {
+    flex: none;
+    height: 100%;
+  }
+
+  .case-bento__cell .case-bento__marquee :global(.opt-picture),
+  .case-bento__cell .case-bento__marquee :global(.opt-picture > img) {
+    width: auto;
+    height: 100%;
+    max-width: none;
+  }
+
+  .case-bento__cell--marquee:hover .case-bento__marquee {
+    animation-play-state: paused;
+  }
+
+  @keyframes case-bento-marquee {
+    to {
+      transform: translateX(-25%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* No movement: one copy, scrolled by hand */
+    .case-bento__cell--marquee {
+      overflow-x: auto;
+    }
+
+    .case-bento__marquee {
+      animation: none;
+    }
+
+    .case-bento__marquee > [aria-hidden] {
+      display: none;
     }
   }
 

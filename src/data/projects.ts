@@ -147,6 +147,22 @@ export type CaseBentoCell =
       }[];
       span?: CaseBentoSpan;
       surface?: 'dark' | 'light';
+    }
+  | {
+      /** PepX screens rebuilt in code: weight chart, or body map with injection sites. */
+      kind: 'weight-chart' | 'body-map';
+      alt: string;
+      span?: CaseBentoSpan;
+      surface?: 'dark' | 'light';
+    }
+  | {
+      /** Strip that scrolls sideways in an endless loop. */
+      kind: 'marquee';
+      /** One image with every item, spaced so that its end meets its start */
+      src: string;
+      alt: string;
+      span?: CaseBentoSpan;
+      surface?: 'dark' | 'light';
     };
 
 /**
@@ -1994,25 +2010,20 @@ export const projects: Project[] = [
             objectPosition: 'left center',
           },
           {
-            kind: 'image',
-            src: `${PEPX}/body-map.jpg`,
-            alt: 'Body map with injection sites and the right side of the abdomen selected',
+            kind: 'body-map',
+            alt: 'Body map with the injection sites, each with its name',
             span: '1x2',
-            fit: 'cover',
           },
           {
-            kind: 'image',
-            src: `${PEPX}/weight-chart.png`,
+            kind: 'weight-chart',
             alt: 'Weight chart going down over the weeks, with every dose marked above the line',
             span: '1x2',
-            fit: 'cover',
           },
           {
-            kind: 'image',
+            kind: 'marquee',
             src: `${PEPX}/dose-forms.png`,
             alt: 'Illustrations of a vial, two syringes, an injection pen, a nasal spray, a topical pump, capsules, tablets and powder',
             span: '2x1',
-            fit: 'contain',
           },
         ],
       },

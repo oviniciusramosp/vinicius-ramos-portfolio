@@ -1,0 +1,166 @@
+---
+/**
+ * PepX injection-site map, with the app's own body, points and labels
+ * (`BodyMap.tsx` and `injectionZones.ts`).
+ * The point nearest to the pointer gets the label and the pulsing ring.
+ */
+import bodyPath from '../data/pepx-body.txt?raw';
+
+interface Props {
+  alt: string;
+}
+
+const { alt } = Astro.props;
+
+/** Offsets from the body's centerline (x = 150), in a 300×500 box */
+const pairs = [
+  { name: 'Arm', x: 60, y: 140 },
+  { name: 'Flank', x: 44, y: 215 },
+  { name: 'Abdomen', x: 20, y: 180 },
+  { name: 'Glute', x: 48, y: 260 },
+  { name: 'Thigh', x: 30, y: 310 },
+];
+const points = [
+  { label: 'Neck', x: 150, y: 80 },
+  ...pairs.flatMap(({ name, x, y }) => [
+    { label: `${name} (Left)`, x: 150 - x, y },
+    { label: `${name} (Right)`, x: 150 + x, y },
+  ]),
+];
+const start = points.find((p) => p.label === 'Abdomen (Right)')!;
+const at = ({ x, y }: { x: number; y: number }) => `--x:${x};--y:${y}`;
+/** The artwork is 215×515 */
+const SCALE = 500 / 515;
+---
+
+<div class="body-map" data-body-map role="img" aria-label={alt}>
+  <div class="body-map__box" data-body-map-box style={at(start)}>
+    <svg viewBox="0 0 300 500" aria-hidden="true">
+      <path
+        class="body-map__body"
+        d={bodyPath.trim()}
+        transform={`translate(${150 - (215 * SCALE) / 2} 0) scale(${SCALE})`}
+      />
+      {points.map((p) => (
+        <circle
+          class:list={['body-map__point', p === start && 'is-selected']}
+          cx={p.x}
+          cy={p.y}
+          r="5"
+          data-label={p.label}
+        />
+      ))}
+    </svg>
+    <span class="body-map__ring" data-body-map-ring></span>
+    <span class="body-map__label" data-body-map-label>{start.label}</span>
+  </div>
+</div>
+
+<style>
+  .body-map {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding-block: 4%;
+    overflow: hidden;
+    background: #1c1c1e;
+  }
+
+  /* Wider than a narrow card, but its sides are empty */
+  .body-map__box {
+    --color: #67fb00;
+    position: relative;
+    flex: none;
+    height: 100%;
+    aspect-ratio: 300 / 500;
+  }
+
+  .body-map svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .body-map__body {
+    fill: #454547;
+  }
+
+  .body-map__point {
+    fill: var(--color);
+    opacity: 0.85;
+  }
+
+  .body-map__point.is-selected {
+    opacity: 1;
+    stroke: var(--color);
+  }
+
+  .body-map__ring,
+  .body-map__label {
+    position: absolute;
+    left: calc(var(--x) / 300 * 100%);
+    top: calc(var(--y) / 500 * 100%);
+    pointer-events: none;
+  }
+
+  /* 28px on the app's 320px map */
+  .body-map__ring {
+    height: 8.75%;
+    aspect-ratio: 1;
+    border: 1.25px solid var(--color);
+    border-radius: 50%;
+    translate: -50% -50%;
+    animation: body-map-pulse 1800ms infinite;
+  }
+
+  /* Grows with an ease-out and only fades in the last 45% of the growth, as in the app */
+  @keyframes body-map-pulse {
+    0% {
+      scale: 0;
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.22, 0.45, 0.62, 0.85);
+    }
+    33% {
+      scale: 0.55;
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.25, 0.4, 0.6, 1);
+    }
+    100% {
+      scale: 1;
+      opacity: 0;
+    }
+  }
+
+  /* `--shift` keeps the label inside the card (set by the script) */
+  .body-map__label {
+    margin-top: calc(-14px - 4%);
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: rgba(120, 120, 124, 0.28);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(5px);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color);
+    translate: calc(-50% + var(--shift, 0px)) -100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .body-map__ring {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  import { bootBodyMaps } from '../scripts/body-map';
+
+  bootBodyMaps();
+  document.addEventListener('astro:page-load', bootBodyMaps);
+</script>
