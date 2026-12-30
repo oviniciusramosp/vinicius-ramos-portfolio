@@ -1997,7 +1997,14 @@ export const projects: Project[] = [
             kind: 'image',
             src: `${PEPX}/body-map.jpg`,
             alt: 'Body map with injection sites and the right side of the abdomen selected',
-            span: '2x2',
+            span: '1x2',
+            fit: 'cover',
+          },
+          {
+            kind: 'image',
+            src: `${PEPX}/weight-chart.png`,
+            alt: 'Weight chart going down over the weeks, with every dose marked above the line',
+            span: '1x2',
             fit: 'cover',
           },
           {
