@@ -10,6 +10,7 @@ import DeckSlider from '../../components/DeckSlider.astro';
 import SocialFan from '../../components/SocialFan.astro';
 import Device3D from '../../components/Device3D.astro';
 import WeightChart from '../../components/WeightChart.astro';
+import ScrollChart from '../../components/ScrollChart.astro';
 import BodyMap from '../../components/BodyMap.astro';
 import NextProject from '../../components/NextProject.astro';
 import OptimizedImg from '../../components/OptimizedImg.astro';
@@ -541,6 +542,8 @@ const jsonLd = jsonLdGraph([
               />
             );
           }
+
+          if (block.type === 'scroll-chart') return <ScrollChart alt={block.alt} />;
 
           if (block.type === 'video') {
             const showControls = Boolean(block.controls);
