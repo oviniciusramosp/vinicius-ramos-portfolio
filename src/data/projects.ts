@@ -1816,7 +1816,7 @@ export const projects: Project[] = [
         // Continues “Modalities, one system” (no separate title)
         type: 'deck-slider',
         variant: 'slides',
-        autoplay: false,
+        autoplay: true,
         decks: [
           {
             title: 'Yoga',
