@@ -20,6 +20,8 @@ interface Props {
    * Optional single poster image. When omitted, builds Cosmic Orange bezel + screen.
    */
   poster?: string;
+  /** `top` crops to the upper half (default); `wide` zooms out to most of the screen */
+  framing?: 'top' | 'wide';
   /** Load abort in ms (default 8000) */
   loadTimeout?: number;
   /** Skip WebGL when prefers-reduced-motion (default true) */
@@ -32,6 +34,7 @@ const {
   screen,
   alt,
   poster,
+  framing = 'top',
   loadTimeout = 8000,
   staticOnReduce = true,
   class: className = '',
@@ -64,6 +67,7 @@ const posterUrl = poster
   data-device-3d
   data-model={model}
   data-screen={screenUrl}
+  data-framing={framing === 'wide' ? 'wide' : undefined}
   data-load-timeout={String(loadTimeout)}
   data-static-on-reduce={staticOnReduce ? '' : undefined}
   role="img"
@@ -195,6 +199,20 @@ const posterUrl = poster
     aspect-ratio: var(--bezel-ratio);
     perspective: 1000px;
     transform: translateY(22%);
+  }
+
+  /* Same zoom as `framing: wide` in device-three.ts */
+  .device-3d[data-framing='wide'] .device-3d__bezel {
+    position: absolute;
+    top: 4.5%;
+    left: 50%;
+    width: auto;
+    height: 107%;
+    transform: translateX(-50%);
+  }
+
+  .device-3d[data-framing='wide'] .device-3d__bezel-rig {
+    scale: 0.7407; /* undoes the 1.35 of the rig */
   }
 
   .device-3d__bezel-rig {

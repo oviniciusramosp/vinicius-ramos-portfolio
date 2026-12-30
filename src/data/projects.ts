@@ -130,6 +130,8 @@ export type CaseBentoCell =
       model?: string;
       /** Optional single poster image; omit to use Cosmic Orange bezel + screen */
       poster?: string;
+      /** `top` = upper half of the phone (default); `wide` = most of the screen */
+      framing?: 'top' | 'wide';
       surface?: 'dark' | 'light';
     }
   | {
@@ -1972,6 +1974,7 @@ export const projects: Project[] = [
             kind: 'device-3d',
             span: '2x2',
             screen: `${PEPX}/screen-home.jpg`,
+            framing: 'wide',
             alt: 'PepX home screen on a 3D iPhone, with the next and last dose of a protocol',
           },
           {

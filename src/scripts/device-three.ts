@@ -423,13 +423,15 @@ async function enhance(host: Host) {
     const size = box.getSize(new Vector3());
     model.position.sub(box.getCenter(new Vector3()));
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    // Large scale so only the upper half of the phone fills the bento cell
-    model.scale.setScalar(3.9 / maxDim);
+    // `top` (default): large, so only the upper half of the phone fills the bento cell.
+    // `wide`: zoomed out, so the screen is in view almost down to the tab bar.
+    const wide = host.dataset.framing === 'wide';
+    model.scale.setScalar((wide ? 2.7 : 3.9) / maxDim);
     const box2 = new Box3().setFromObject(model);
     model.position.sub(box2.getCenter(new Vector3()));
     // Shift down: keep Dynamic Island / top of screen in frame, crop the bottom
     const size2 = box2.getSize(new Vector3());
-    model.position.y -= size2.y * 0.28;
+    model.position.y -= size2.y * (wide ? 0.075 : 0.28);
 
     if (screenUrl) {
       try {
