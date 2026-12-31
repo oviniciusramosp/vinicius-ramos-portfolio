@@ -543,7 +543,22 @@ const jsonLd = jsonLdGraph([
             );
           }
 
-          if (block.type === 'scroll-chart') return <ScrollChart alt={block.alt} />;
+          if (block.type === 'scroll-chart') {
+            return (
+              <ScrollChart alt={block.alt}>
+                <div class="case__section">
+                  <div class="case__section-inner">
+                    <h2 class="section-title">{block.title}</h2>
+                    <div class="case__copy">
+                      {block.paragraphs.map((p) => (
+                        <p class="body-text" set:html={inlineHtml(p)} />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </ScrollChart>
+            );
+          }
 
           if (block.type === 'video') {
             const showControls = Boolean(block.controls);

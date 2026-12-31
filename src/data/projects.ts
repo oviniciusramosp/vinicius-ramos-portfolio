@@ -259,8 +259,13 @@ export type CaseBlock =
       autoplay?: boolean;
     }
   | {
-      /** Crypto Bros price chart that zooms out with the page scroll (ScrollChart). */
+      /**
+       * Crypto Bros chart sheet, pinned with its text while the page scroll goes through the
+       * time ranges (ScrollChart).
+       */
       type: 'scroll-chart';
+      title: string;
+      paragraphs: string[];
       alt: string;
     }
   | {
@@ -608,14 +613,11 @@ export const projects: Project[] = [
         })),
       },
       {
-        type: 'section',
+        type: 'scroll-chart',
         title: 'Craft and continuity',
         paragraphs: [
           'I designed the full visual language: brand, interface, and educational materials written to make crypto approachable for beginners. Price charts **animate between time ranges** so users never lose their frame of reference when they switch periods; the path of price stays continuous instead of jumping into a new chart.',
         ],
-      },
-      {
-        type: 'scroll-chart',
         alt: 'Animated price chart preserving perspective across time ranges',
       },
       {

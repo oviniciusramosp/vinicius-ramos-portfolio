@@ -1,56 +1,52 @@
 /**
- * Crypto Bros price chart that zooms out from 1 month to 1 year with the page scroll.
+ * Crypto Bros chart sheet: the page scroll picks the range (1M, 3M, 6M, 1Y) and the sheet
+ * plays the app's transition from one to the next.
  *
- * DOM: [data-scroll-chart] (tall track) > sticky stage > canvas, range labels and buttons.
- * The whole year is one curve and scrolling only widens the window, as in the app: the
- * price path never jumps to another chart. Nothing holds the scroll itself.
- * Reduced motion: no tall track (CSS) and the buttons switch the range directly.
+ * DOM: [data-scroll-chart] (tall track) > [data-stage] (sticky) > SVG and range buttons.
+ * Scrolling never drives the animation itself: once a range is picked its transition runs to
+ * the end on its own clock, so the chart cannot rest between two ranges.
+ * Reduced motion or a very short screen: nothing is pinned (CSS) and the buttons pick the range.
+ *
+ * Timing measured frame by frame in the app recording: the window widens in 500ms (ease-out
+ * quad) and the pill moves on a spring that overshoots by 11%.
  */
 import prices from '../data/btc-year.json';
 
 /** Days in each range: 1M, 3M, 6M, 1Y */
 export const RANGES = [29, 89, 179, 365];
-/** Scroll progress where each range starts and stops standing still */
-const HOLDS = [
-  [0, 0.05],
-  [0.3, 0.38],
-  [0.61, 0.69],
-  [0.94, 1],
-];
-const SAMPLES = 8;
-const LINE = '#f0531f';
+const DURATION = 500;
+const SPRING = { stiffness: 400, damping: 22.5 };
+/** Share of a step that has to be crossed back before the previous range returns */
+const SLACK = 0.06;
 
+/* Geometry of the app sheet, in the 1320×942 of the recording */
+const RIGHT = 1212;
+const TOP = 287;
+const BOTTOM = 720;
+const DIGIT_X = 358;
+const DIGIT_Y = 145;
+const DIGIT_STEP = 44;
+/** The app sets the percentage slightly tighter than the browser */
+const TIGHTEN = 0.8;
+const GREEN = '#23b85a';
+const RED = '#d23b41';
+const ACTIVE = '#e2521f';
+const IDLE = '#49484f';
+
+const SAMPLES = 6;
+const SVG = 'http://www.w3.org/2000/svg';
 const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
 
-/** Position between ranges: 0 = 1M, 1 = 3M, 1.5 = halfway from 3M to 6M */
-export function rangeAt(progress: number): number {
-  for (let i = 0; i < HOLDS.length; i++) {
-    if (progress <= HOLDS[i][1]) {
-      if (i === 0 || progress >= HOLDS[i][0]) return i;
-      const from = HOLDS[i - 1][1];
-      const t = (progress - from) / (HOLDS[i][0] - from);
-      return i - 1 + t * t * (3 - 2 * t);
-    }
-  }
-  return HOLDS.length - 1;
+/** Range picked by the scroll progress; `current` keeps it from flickering at a limit */
+export function pickRange(progress: number, current: number): number {
+  const at = clamp(progress) * RANGES.length;
+  const next = Math.min(RANGES.length - 1, Math.floor(at));
+  return next === current - 1 && at > current - SLACK ? current : next;
 }
 
-/** Days on screen. Geometric, so that every step zooms at the same pace. */
-export function daysAt(range: number): number {
-  const i = Math.min(RANGES.length - 2, Math.floor(range));
-  return RANGES[i] * (RANGES[i + 1] / RANGES[i]) ** (range - i);
-}
-
-/** Price `days` ago */
-export function priceAt(days: number): number {
-  const i = Math.min(prices.length - 2, Math.floor(days));
-  return prices[i] + (prices[i + 1] - prices[i]) * (days - i);
-}
-
-/** Change since the start of the window, as the app shows it: +8.4% */
-export function changeAt(days: number): string {
-  const change = (prices[0] / priceAt(days) - 1) * 100;
-  return `${change < 0 ? '−' : '+'}${Math.abs(change).toFixed(1)}%`;
+/** Change since the start of the range, in percent */
+export function changeOf(range: number): number {
+  return (prices[0] / prices[RANGES[range]] - 1) * 100;
 }
 
 /** The curve with rounded turns that never overshoot a price (monotone cubic) */
@@ -63,7 +59,7 @@ const curve = (() => {
     return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
   });
   const out: number[] = [];
-  for (let i = 0; i < slope.length; i++) {
+  slope.forEach((_, i) => {
     for (let s = 0; s < SAMPLES; s++) {
       const t = s / SAMPLES;
       const [t2, t3] = [t * t, t * t * t];
@@ -74,178 +70,218 @@ const curve = (() => {
           tangent[i + 1] * (t3 - t2),
       );
     }
-  }
+  });
   out.push(prices[prices.length - 1]);
   return out;
 })();
 
-/** Lowest and highest price of the window, softened so the scale does not jerk at a cliff */
-const limits = (() => {
-  const low: number[] = [];
-  const high: number[] = [];
-  curve.forEach((p, i) => {
-    low.push(Math.min(p, low[i - 1] ?? p));
-    high.push(Math.max(p, high[i - 1] ?? p));
-  });
-  return (days: number) => {
-    let [min, max, n] = [0, 0, 0];
-    for (let k = -6; k <= 6; k++) {
-      const i = Math.round(clamp(days * (1 + k * 0.012), 0, prices.length - 1) * SAMPLES);
-      min += low[i];
-      max += high[i];
-      n++;
-    }
-    return [min / n, max / n];
-  };
-})();
-
-function draw(canvas: HTMLCanvasElement, days: number) {
-  const ctx = canvas.getContext('2d');
-  const w = canvas.clientWidth;
-  const h = canvas.clientHeight;
-  if (!ctx || !w || !h) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+/** Line of the last `days`, scaled to the lowest and highest price on screen */
+function chartPath(days: number) {
+  const end = days * SAMPLES;
+  const last = Math.min(curve.length - 1, Math.floor(end));
+  let min = Infinity;
+  let max = -Infinity;
+  for (let i = 0; i <= last; i++) {
+    min = Math.min(min, curve[i]);
+    max = Math.max(max, curve[i]);
   }
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-
-  const right = w - Math.max(28, w * 0.08);
-  const top = 24;
-  const bottom = h - 56;
-  const [min, max] = limits(days);
-  const x = (ago: number) => right - (ago / days) * right;
-  const y = (price: number) => bottom - ((price - min) / (max - min)) * (bottom - top);
-
-  const line = new Path2D();
-  const last = Math.min(curve.length - 1, Math.ceil((days + 1) * SAMPLES));
-  for (let i = 0; i <= last; i++) line.lineTo(x(i / SAMPLES), y(curve[i]));
-
-  /* Dot grid under the line, fading down */
-  ctx.save();
-  const area = new Path2D(line);
-  area.lineTo(x(last / SAMPLES), h);
-  area.lineTo(right, h);
-  area.closePath();
-  ctx.clip(area);
-  ctx.fillStyle = LINE;
-  const step = w < 600 ? 12 : 18;
-  for (let gy = top; gy < bottom + 20; gy += step) {
-    ctx.globalAlpha = 0.75 * clamp(1 - (gy - top) / (bottom + 20 - top)) + 0.05;
-    for (let gx = right; gx > 0; gx -= step) ctx.fillRect(gx - 1, gy - 1, 2, 2);
+  const y = (p: number) => BOTTOM - ((p - min) / (max - min)) * (BOTTOM - TOP);
+  let d = '';
+  let left = RIGHT;
+  /* One sample past the edge, so that the line leaves the sheet instead of ending in it */
+  for (let i = 0; i <= Math.min(curve.length - 1, last + 1); i++) {
+    left = RIGHT - (i / end) * RIGHT;
+    d += `${i ? 'L' : 'M'}${left.toFixed(1)} ${y(curve[i]).toFixed(1)}`;
   }
-  ctx.restore();
-
-  /* Where the shorter ranges began: they stay in place in time while the window grows */
-  ctx.font = '12px "IBM Plex Mono", ui-monospace, monospace';
-  ctx.textAlign = 'center';
-  ['1M', '3M', '6M'].forEach((label, i) => {
-    const gx = x(RANGES[i]);
-    const alpha = clamp((days / RANGES[i] - 1.04) / 0.3);
-    if (!alpha) return;
-    ctx.globalAlpha = alpha * 0.35;
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([2, 5]);
-    ctx.beginPath();
-    ctx.moveTo(gx, y(priceAt(RANGES[i])));
-    ctx.lineTo(gx, h - 26);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.globalAlpha = alpha * 0.75;
-    ctx.fillStyle = '#fff';
-    ctx.fillText(label, gx, h - 8);
-  });
-
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = LINE;
-  ctx.lineWidth = w < 600 ? 2.5 : 3.5;
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  ctx.stroke(line);
-
-  ctx.beginPath();
-  ctx.arc(right, y(prices[0]), w < 600 ? 5 : 7, 0, Math.PI * 2);
-  ctx.fillStyle = '#000';
-  ctx.fill();
-  ctx.stroke();
+  return { d, left, dot: y(curve[0]) };
 }
 
-function bind(host: HTMLElement): (() => void) | undefined {
-  const canvas = host.querySelector('canvas');
-  const change = host.querySelector<HTMLElement>('[data-change]');
-  const thumb = host.querySelector<HTMLElement>('[data-thumb]');
-  const labels = [...host.querySelectorAll<HTMLElement>('[data-label]')];
-  const buttons = [...host.querySelectorAll<HTMLButtonElement>('[data-range]')];
-  if (!canvas || !change || !thumb) return;
+type Slot = {
+  group: SVGGElement;
+  reel: SVGGElement;
+  /** Position in the reel, width and opacity: where the slot is, came from and goes to */
+  now: number[];
+  from: number[];
+  to: number[];
+};
 
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function bind(host: HTMLElement): (() => void) | undefined {
+  const find = <T extends Element>(name: string) => host.querySelector<T>(`[data-${name}]`);
+  const stage = find<HTMLElement>('stage');
+  const line = find<SVGPathElement>('line');
+  const area = find<SVGPathElement>('area');
+  const dot = find<SVGCircleElement>('dot');
+  const pill = find<SVGRectElement>('pill');
+  const change = find<SVGGElement>('change');
+  const after = find<SVGGElement>('after');
+  const labels = [...host.querySelectorAll<SVGTextElement>('[data-label]')];
+  const buttons = [...host.querySelectorAll<HTMLButtonElement>('[data-range]')];
+  if (!stage || !line || !area || !dot || !pill || !change || !after) return;
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const abort = new AbortController();
   const { signal } = abort;
-  let picked = RANGES.length - 1;
-  let current = -1;
-  let raf = 0;
-  let before = 0;
 
-  const travel = () => host.offsetHeight - window.innerHeight;
-  const goal = () => {
-    if (reduced) return picked;
-    return rangeAt(clamp(-host.getBoundingClientRect().top / Math.max(1, travel())));
+  /* —— Percentage: one reel per character, as in the app —— */
+  const text = (value: string, y = 0) => {
+    const node = document.createElementNS(SVG, 'text');
+    node.textContent = value;
+    node.setAttribute('y', String(DIGIT_Y + y));
+    return node;
+  };
+  const reelOf = (chars: string[]): Slot => {
+    const group = document.createElementNS(SVG, 'g');
+    const reel = document.createElementNS(SVG, 'g');
+    chars.forEach((char, i) => reel.append(text(char, -i * DIGIT_STEP)));
+    group.append(reel);
+    return { group, reel, now: [0, 0, 0], from: [0, 0, 0], to: [0, 0, 0] };
+  };
+  const DIGITS = [...'0123456789'];
+  const slots = [['+', '–'], DIGITS, DIGITS, ['.'], DIGITS, ['%']].map(reelOf);
+  change.replaceChildren(...slots.map((slot) => slot.group));
+  let widths: Record<string, number> = {};
+  const measure = () => {
+    const probe = text('');
+    change.append(probe);
+    widths = Object.fromEntries(
+      ['+', '–', '.', '%', ...DIGITS].map((char) => {
+        probe.textContent = char;
+        return [char, probe.getComputedTextLength() - TIGHTEN];
+      }),
+    );
+    probe.remove();
+  };
+  /** Reel position, width and opacity of every slot for a range */
+  const slotsFor = (range: number) => {
+    const value = changeOf(range);
+    const [whole, tenth] = Math.abs(value).toFixed(1).split('.');
+    const tens = whole.length > 1 ? whole[0] : '';
+    const sign = value < 0 ? '–' : '+';
+    return [
+      [value < 0 ? 1 : 0, widths[sign], 1],
+      [Number(tens || 0), tens ? widths[tens] : 0, tens ? 1 : 0],
+      [Number(whole.at(-1)), widths[whole.at(-1)!], 1],
+      [0, widths['.'], 1],
+      [Number(tenth), widths[tenth], 1],
+      [0, widths['%'], 1],
+    ];
   };
 
-  const render = () => {
-    const days = daysAt(current);
-    draw(canvas, days);
-    const text = changeAt(days);
-    change.textContent = text;
-    change.classList.toggle('is-down', text.startsWith('−'));
-    const near = Math.round(current);
-    labels.forEach((label, i) => {
-      label.style.transform = `translateY(${((i - current) * 100).toFixed(1)}%)`;
+  /* —— State —— */
+  let range = -1;
+  let days = RANGES[0];
+  let fromDays = days;
+  let started = 0;
+  let pillNow = [0, 0];
+  let pillFrom = [0, 0];
+  let raf = 0;
+
+  const pillFor = (i: number) => [Number(labels[i].dataset.x), Number(labels[i].dataset.width)];
+
+  const render = (elapsed: number) => {
+    const t = clamp(elapsed / DURATION);
+    const eased = 1 - (1 - t) ** 2;
+    days = fromDays + (RANGES[range] - fromDays) * eased;
+    const { d, left, dot: y } = chartPath(days);
+    line.setAttribute('d', d);
+    area.setAttribute('d', `${d}L${left.toFixed(1)} 760L${RIGHT} 760Z`);
+    dot.setAttribute('cy', y.toFixed(1));
+
+    let x = DIGIT_X;
+    slots.forEach((slot, i) => {
+      slot.now = slot.to.map((to, k) => slot.from[k] + (to - slot.from[k]) * eased);
+      const [position, width, opacity] = slot.now;
+      slot.group.setAttribute('transform', `translate(${x.toFixed(2)} 0)`);
+      slot.group.setAttribute('opacity', opacity.toFixed(3));
+      /* The sign is swapped, not rolled */
+      if (i === 0) {
+        [...slot.reel.children].forEach((sign, k) => {
+          sign.setAttribute('y', String(DIGIT_Y));
+          sign.setAttribute('opacity', slot.to[0] === k ? String(eased) : '0');
+        });
+      } else {
+        slot.reel.setAttribute('transform', `translate(0 ${(position * DIGIT_STEP).toFixed(2)})`);
+      }
+      x += width;
     });
-    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === near)));
-    thumb.style.transform = `translateX(${current * 100}%)`;
+    after.setAttribute('transform', `translate(${x.toFixed(2)} 0)`);
+
+    /* Damped spring from the previous pill to the new one */
+    const s = elapsed / 1000;
+    const decay = SPRING.damping / 2;
+    const speed = Math.sqrt(SPRING.stiffness - decay * decay);
+    const rest =
+      Math.exp(-decay * s) * (Math.cos(speed * s) + (decay / speed) * Math.sin(speed * s));
+    const settled = elapsed > 900;
+    pillNow = pillFor(range).map((to, k) => (settled ? to : to + (pillFrom[k] - to) * rest));
+    pill.setAttribute('x', pillNow[0].toFixed(2));
+    pill.setAttribute('width', pillNow[1].toFixed(2));
+    return settled;
   };
 
   const tick = (now: number) => {
+    raf = render(now - started) ? 0 : requestAnimationFrame(tick);
+  };
+
+  const select = (next: number, animate = true) => {
+    if (next === range) return;
+    range = next;
+    fromDays = days;
+    pillFrom = pillNow;
+    const goals = slotsFor(range);
+    slots.forEach((slot, i) => {
+      slot.from = slot.now;
+      slot.to = goals[i];
+    });
+    change.setAttribute('fill', changeOf(range) < 0 ? RED : GREEN);
+    labels.forEach((label, i) => label.setAttribute('fill', i === range ? ACTIVE : IDLE));
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === range)));
+    cancelAnimationFrame(raf);
     raf = 0;
-    const target = goal();
-    const dt = before ? Math.min(64, now - before) : 16;
-    before = now;
-    if (reduced || current < 0) current = target;
-    else current += (target - current) * (1 - Math.exp(-dt / 110));
-    if (Math.abs(target - current) < 0.0008) current = target;
-    render();
-    if (current !== target) raf = requestAnimationFrame(tick);
-    else before = 0;
+    if (animate && !reduced.matches) {
+      started = performance.now();
+      raf = requestAnimationFrame(tick);
+    } else render(Infinity);
   };
-  const request = () => {
-    if (!raf) raf = requestAnimationFrame(tick);
+
+  const pinned = () => getComputedStyle(stage).position === 'sticky';
+  const travel = () => Math.max(1, host.offsetHeight - stage.offsetHeight);
+  const progress = () => clamp(-host.getBoundingClientRect().top / travel());
+  const onScroll = () => {
+    if (pinned()) select(pickRange(progress(), range));
   };
+
+  measure();
+  select(pinned() ? pickRange(progress(), 0) : 0, false);
+  /* The widths change when the web font arrives */
+  document.fonts?.ready.then(() => {
+    if (signal.aborted) return;
+    measure();
+    const goals = slotsFor(range);
+    slots.forEach((slot, i) => (slot.to = goals[i]));
+    if (!raf) render(Infinity);
+  });
 
   buttons.forEach((button, i) =>
     button.addEventListener(
       'click',
       () => {
-        picked = i;
-        if (reduced) return request();
-        const middle = i === 0 ? 0 : (HOLDS[i][0] + HOLDS[i][1]) / 2;
+        if (!pinned()) return select(i);
+        /* The stage is pinned, so jumping to the middle of the range moves nothing on screen */
         const top = host.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({ top: top + middle * travel(), behavior: 'smooth' });
+        window.scrollTo({
+          top: top + ((i + 0.5) / RANGES.length) * travel(),
+          behavior: 'instant',
+        });
       },
       { signal },
     ),
   );
-  window.addEventListener('scroll', request, { passive: true, signal });
-  const resize = new ResizeObserver(request);
-  resize.observe(canvas);
-  request();
+  window.addEventListener('scroll', onScroll, { passive: true, signal });
+  window.addEventListener('resize', onScroll, { signal });
 
   return () => {
     abort.abort();
-    resize.disconnect();
     cancelAnimationFrame(raf);
   };
 }
