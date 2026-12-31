@@ -1,0 +1,180 @@
+---
+/**
+ * Price chart sheet of the Crypto Bros app, redrawn 1:1 from the recording in
+ * `craft-charts.mp4` (1320×942, which is also the viewBox) and played in the same loop.
+ * Behaviour in `src/scripts/price-chart.ts`; prices traced from the recording, BTC in
+ * `src/data/btc-year.json`, one per day, today first.
+ */
+interface Props {
+  alt: string;
+}
+
+const { alt } = Astro.props;
+/** Label, accessible name, and the pill (x, width) behind it when selected */
+const ranges = [
+  { label: '1M', name: '1 month', x: 423, width: 113, center: 479 },
+  { label: '3M', name: '3 months', x: 541, width: 119, center: 601 },
+  { label: '6M', name: '6 months', x: 665, width: 119, center: 725.5 },
+  { label: '1Y', name: '1 year', x: 791, width: 107, center: 844 },
+];
+---
+
+<div class="price-chart" data-price-chart>
+  <div class="price-chart__sheet">
+    <svg viewBox="0 0 1320 942" role="img" aria-label={alt}>
+      <defs>
+        <pattern id="chart-dots" width="24" height="24" patternUnits="userSpaceOnUse" x="1200" y="299">
+          <circle data-grid cx="12" cy="12" r="3.6" fill="#e2521f"></circle>
+        </pattern>
+        <linearGradient id="chart-fade" x1="0" y1="287" x2="0" y2="745" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#fff" stop-opacity="0.34"></stop>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+        </linearGradient>
+        <mask id="chart-mask" maskUnits="userSpaceOnUse" x="0" y="280" width="1212" height="480">
+          <path data-area fill="url(#chart-fade)"></path>
+        </mask>
+        <clipPath id="chart-digits"><rect x="325" y="109" width="475" height="44"></rect></clipPath>
+      </defs>
+      <path
+        fill="#fff"
+        d="M0 942V174C0 124 0 99 8.5 72C19.3 42.5 42.5 19.3 72 8.5C99 0 124 0 174 0H1146C1196 0 1221 0 1248 8.5C1277.5 19.3 1300.7 42.5 1311.5 72C1320 99 1320 124 1320 174V942Z"
+      ></path>
+      <rect x="570" y="18" width="180" height="12" rx="6" fill="#bbb"></rect>
+      <g data-header>
+        <g data-coin="btc" display="none">
+          <circle cx="108" cy="108" r="48" fill="#f88a18"></circle>
+          <path
+            fill="#fff"
+            transform="translate(60 60) scale(3)"
+            d="M23.189 14.02c.314-2.096-1.283-3.223-3.465-3.975l.708-2.84-1.728-.43-.69 2.765c-.454-.114-.92-.22-1.385-.326l.695-2.783L15.596 6l-.708 2.839c-.376-.086-.746-.17-1.104-.26l.002-.009-2.384-.595-.46 1.846s1.283.294 1.256.312c.7.175.826.638.805 1.006l-.806 3.235c.048.012.11.03.18.057l-.183-.045-1.13 4.532c-.086.212-.303.531-.793.41.018.025-1.256-.313-1.256-.313l-.858 1.978 2.25.561c.418.105.828.215 1.231.318l-.715 2.872 1.727.43.708-2.84c.472.127.93.245 1.378.357l-.706 2.828 1.728.43.715-2.866c2.948.558 5.164.333 6.097-2.333.752-2.146-.037-3.385-1.588-4.192 1.13-.26 1.98-1.003 2.207-2.538zm-3.95 5.538c-.533 2.147-4.148.986-5.32.695l.95-3.805c1.172.293 4.929.872 4.37 3.11zm.535-5.569c-.487 1.953-3.495.96-4.47.717l.86-3.45c.975.243 4.118.696 3.61 2.733z"
+          ></path>
+          <text x="185.5" y="92" font-size="42" font-weight="600" fill="#000">BTC</text>
+          <text x="186" y="147" font-size="39" letter-spacing="1.2" fill="#49484f">$64,970</text>
+        </g>
+        <g data-coin="eth">
+          <circle cx="108" cy="108" r="48" fill="#5871e7"></circle>
+          <path fill="#fff" d="M108 80L91 110l17 10 18-10zM91 114l17 10 18-10-18 23z"></path>
+          <text x="185.5" y="92" font-size="42" font-weight="600" fill="#000">ETH</text>
+          <text x="186" y="147" font-size="39" letter-spacing="2" fill="#49484f">$1,942</text>
+        </g>
+        <g font-size="36" font-weight="600" clip-path="url(#chart-digits)">
+          <g data-change></g>
+          <circle data-bullet cx="490" cy="134" r="4.5" fill="#98979c"></circle>
+          <g data-day></g>
+          <text data-suffix y="143.5" font-size="30" font-weight="400" fill="#98979c">(24h)</text>
+        </g>
+      </g>
+      <circle cx="1212" cy="108" r="48" fill="#dfdee3"></circle>
+      <path d="M1198 94l28 28m0-28l-28 28" stroke="#49484f" stroke-width="6" stroke-linecap="round"></path>
+      <g data-plot>
+        <rect y="280" width="1212" height="480" fill="url(#chart-dots)" mask="url(#chart-mask)"></rect>
+        <path data-line pathLength="1" fill="none" stroke="#e2521f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"></path>
+        <circle data-dot cx="1212" cy="371" r="8.5" fill="#fff" stroke="#e2521f" stroke-width="4.5"></circle>
+      </g>
+      <rect x="417" y="816" width="487" height="78" rx="39" fill="#f5f5f5"></rect>
+      <rect data-pill x="423" y="822" width="113" height="66" rx="33" fill="#f4d9d2"></rect>
+      <g font-size="30" font-weight="500" text-anchor="middle" fill="#49484f">
+        {ranges.map((range) => (
+          <text data-label data-x={range.x} data-width={range.width} x={range.center} y="866">
+            {range.label}
+          </text>
+        ))}
+      </g>
+    </svg>
+    <div class="price-chart__ranges" role="group" aria-label="Time range">
+      {ranges.map((range) => (
+        <button type="button" data-range aria-label={range.name} aria-pressed="false"></button>
+      ))}
+    </div>
+  </div>
+  <button type="button" class="price-chart__toggle" data-toggle aria-label="Pause animation">
+    <ion-icon name="pause" aria-hidden="true"></ion-icon>
+  </button>
+</div>
+
+<script>
+  import { bootPriceCharts } from '../scripts/price-chart';
+  /* Now, without waiting for every image of the page, and again after each navigation */
+  bootPriceCharts();
+  document.addEventListener('astro:page-load', bootPriceCharts);
+</script>
+
+<style>
+  .price-chart {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .price-chart__sheet {
+    position: relative;
+    aspect-ratio: 1320 / 942;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #b9b9b9;
+  }
+
+  .price-chart__sheet svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-body);
+  }
+
+  /* Invisible buttons over the drawn control, taller than it so that they are easy to tap */
+  .price-chart__ranges {
+    position: absolute;
+    left: 31.6%;
+    top: 81%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 36.9%;
+    height: 19%;
+  }
+
+  .price-chart__ranges button {
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    cursor: pointer;
+  }
+
+  .price-chart__ranges button:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  /* Same control as the case videos: outside the frame, bottom right */
+  .price-chart__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: end;
+    width: 40px;
+    height: 40px;
+    margin-right: 2px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-smooth);
+  }
+
+  .price-chart__toggle:hover {
+    background: #1c1b24;
+  }
+
+  .price-chart__toggle:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .price-chart__toggle ion-icon {
+    font-size: 20px;
+    pointer-events: none;
+  }
+</style>

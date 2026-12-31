@@ -259,6 +259,11 @@ export type CaseBlock =
       autoplay?: boolean;
     }
   | {
+      /** Crypto Bros chart sheet redrawn in code, playing in a loop (PriceChart). */
+      type: 'price-chart';
+      alt: string;
+    }
+  | {
       type: 'video';
       src: string;
       /** Accessible label (used as aria-label) */
@@ -610,13 +615,8 @@ export const projects: Project[] = [
         ],
       },
       {
-        type: 'video',
-        src: `${CB}/craft-charts.mp4`,
+        type: 'price-chart',
         alt: 'Animated price chart preserving perspective across time ranges',
-        aspect: '1.401',
-        fit: 'cover',
-        controls: true,
-        shell: 'copy',
       },
       {
         type: 'section',
