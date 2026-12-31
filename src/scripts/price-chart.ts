@@ -2,8 +2,10 @@
  * Crypto Bros chart sheet, playing the app recording (`craft-charts.mp4`) in a loop: ETH, then
  * BTC through 1M, 3M, 6M and 1Y and back, then ETH again.
  *
- * DOM: [data-price-chart] > SVG and [data-toggle] (pause/play).
- * The whole sheet is a function of the time in the loop, so pausing only stops the clock.
+ * DOM: [data-price-chart] > SVG, [data-range] buttons and [data-toggle] (pause/play).
+ * In the loop, the sheet is a function of the time, so pausing only stops the clock. A range
+ * button takes over from whatever is on screen; a few seconds later the loop goes on from the
+ * range that was picked.
  * It plays while in view. With reduced motion it waits for the play button.
  *
  * Moments and easings were measured frame by frame in the recording.
@@ -47,6 +49,16 @@ export function stepAt(time: number) {
     : { from: STEPS[i === 0 ? last : i - 1], to: STEPS[i], elapsed: t - STEPS[i].at };
 }
 
+/** Time in the loop when it leaves the coin and range on screen, going up when it can */
+export function leaveAt(coin: CoinName, range: number): number {
+  const i = STEPS.findIndex((step) => step.coin === coin && step.range === range);
+  return STEPS[(i + 1) % STEPS.length].at;
+}
+
+/** How long a picked range stays before the loop goes on */
+export const HOLD = 4000;
+/** Every transition is over by then */
+const SETTLED = 1200;
 /** A change of range: the window widens or narrows, and the digits roll */
 const ZOOM = 500;
 /** A change of coin: the old one fades out, then the new one fades in and draws its line */
@@ -184,17 +196,19 @@ function createReels(host: SVGGElement) {
       );
       probe.remove();
     },
-    /** Draws the roll between two values and returns where the text ends */
-    render(from: number, to: number, t: number, start: number) {
-      const [a, b] = [slotsFor(from), slotsFor(to)];
+    slotsFor,
+    /** Draws the roll from some slots to a value; returns the slots now and where they end */
+    render(a: number[][], to: number, t: number, start: number) {
+      const b = slotsFor(to);
+      const now = b.map((slot, i) => slot.map((end, k) => lerp(a[i][k], end, t)));
       let x = start;
       slots.forEach(({ group, reel }, i) => {
-        const [position, width, opacity] = b[i].map((end, k) => lerp(a[i][k], end, t));
+        const [position, width, opacity] = now[i];
         group.setAttribute('transform', `translate(${x.toFixed(2)} 0)`);
         group.setAttribute('opacity', opacity.toFixed(3));
         if (i === 0) {
           [...reel.children].forEach((sign, k) =>
-            sign.setAttribute('opacity', b[0][0] !== k ? '0' : a[0][0] === k ? '1' : t.toFixed(3)),
+            sign.setAttribute('opacity', b[0][0] !== k ? '0' : (1 - Math.abs(now[0][0] - k)).toFixed(3)),
           );
         } else {
           reel.setAttribute('transform', `translate(0 ${(position * DIGIT_STEP).toFixed(2)})`);
@@ -202,10 +216,22 @@ function createReels(host: SVGGElement) {
         x += width;
       });
       host.setAttribute('fill', to < 0 ? RED : GREEN);
-      return x;
+      return { now, end: x };
     },
   };
 }
+
+/** What is on screen at some moment, which is where the next transition starts */
+type View = {
+  coin: CoinName;
+  days: number;
+  pill: number[];
+  change: number[][];
+  day: number[][];
+  /** Opacity, and share of the line already drawn: 1 outside a change of coin */
+  fade: number;
+  drawn: number;
+};
 
 function bind(host: HTMLElement): (() => void) | undefined {
   const find = <T extends Element>(name: string) => host.querySelector<T>(`[data-${name}]`);
@@ -223,6 +249,7 @@ function bind(host: HTMLElement): (() => void) | undefined {
   const toggle = find<HTMLButtonElement>('toggle');
   const names = [...host.querySelectorAll<SVGGElement>('[data-coin]')];
   const labels = [...host.querySelectorAll<SVGTextElement>('[data-label]')];
+  const buttons = [...host.querySelectorAll<HTMLButtonElement>('[data-range]')];
   if (!header || !plot || !line || !area || !grid || !dot || !pill) return;
   if (!change || !day || !bullet || !suffix || !toggle) return;
 
@@ -230,24 +257,41 @@ function bind(host: HTMLElement): (() => void) | undefined {
   const dayReels = createReels(day);
   const pillFor = (i: number) => [Number(labels[i].dataset.x), Number(labels[i].dataset.width)];
 
-  const render = (time: number) => {
-    const { from, to, elapsed } = stepAt(time);
+  /** A coin and range at rest */
+  const viewOf = ({ coin, range }: Pick<Step, 'coin' | 'range'>): View => ({
+    coin,
+    days: RANGES[range],
+    pill: pillFor(range),
+    change: changeReels.slotsFor(changeOf(coin, range)),
+    day: dayReels.slotsFor(COINS[coin].day),
+    fade: 1,
+    drawn: 1,
+  });
+
+  /** Draws the transition between a view and a coin and range, `elapsed` ms after it began */
+  const render = (from: View, to: Pick<Step, 'coin' | 'range'>, elapsed: number): View => {
     const swap = from.coin !== to.coin;
     const leaving = swap && elapsed < ENTER;
-    const shown = leaving ? from : to;
-    const coin = COINS[shown.coin];
+    const shown = leaving ? from.coin : to.coin;
+    const coin = COINS[shown];
     /* Time since the new coin came in; a change of range has no fade before it */
     const since = swap ? elapsed - ENTER : elapsed;
     const eased = easeOut(since / ZOOM);
 
-    const fade = leaving ? clamp(1 - elapsed / FADE_OUT) : swap ? clamp(since / FADE_IN) : 1;
+    const fade = leaving
+      ? from.fade * clamp(1 - elapsed / FADE_OUT)
+      : lerp(swap ? 0 : from.fade, 1, clamp(since / FADE_IN));
     header.setAttribute('opacity', fade.toFixed(3));
     plot.setAttribute('opacity', fade.toFixed(3));
     names.forEach((name) =>
-      name.setAttribute('display', name.dataset.coin === shown.coin ? 'inline' : 'none'),
+      name.setAttribute('display', name.dataset.coin === shown ? 'inline' : 'none'),
     );
 
-    const days = swap ? RANGES[shown.range] : lerp(RANGES[from.range], RANGES[to.range], eased);
+    const days = leaving
+      ? from.days
+      : swap
+        ? RANGES[to.range]
+        : lerp(from.days, RANGES[to.range], eased);
     const { d, left, dot: y } = chartPath(coin.curve, days);
     line.setAttribute('d', d);
     line.setAttribute('stroke', coin.color);
@@ -256,22 +300,16 @@ function bind(host: HTMLElement): (() => void) | undefined {
     dot.setAttribute('cy', y.toFixed(1));
     dot.setAttribute('stroke', coin.color);
     /* The path runs from today back, so the part still to draw is its beginning */
-    const drawn = swap && !leaving ? easeOut(since / DRAW) : 1;
+    const drawn = leaving ? from.drawn : lerp(swap ? 0 : from.drawn, 1, easeOut(since / DRAW));
     line.setAttribute('stroke-dasharray', drawn < 1 ? '1 1' : 'none');
     line.setAttribute('stroke-dashoffset', drawn < 1 ? (drawn - 1).toFixed(4) : '0');
     dot.setAttribute('opacity', drawn < 1 ? '0' : '1');
 
-    const old = leaving ? shown : from;
-    const roll = leaving ? 1 : eased;
-    let x = changeReels.render(
-      changeOf(old.coin, old.range),
-      changeOf(shown.coin, shown.range),
-      roll,
-      coin.x,
-    );
-    bullet.setAttribute('cx', (x + 19).toFixed(2));
-    x = dayReels.render(COINS[old.coin].day, coin.day, roll, x + DAY_GAP);
-    suffix.setAttribute('x', (x + 16).toFixed(2));
+    const roll = leaving ? 0 : eased;
+    const change = changeReels.render(from.change, changeOf(to.coin, to.range), roll, coin.x);
+    bullet.setAttribute('cx', (change.end + 19).toFixed(2));
+    const day = dayReels.render(from.day, COINS[to.coin].day, roll, change.end + DAY_GAP);
+    suffix.setAttribute('x', (day.end + 16).toFixed(2));
 
     /* Damped spring from the previous pill to the new one */
     const s = elapsed / 1000;
@@ -279,49 +317,89 @@ function bind(host: HTMLElement): (() => void) | undefined {
     const speed = Math.sqrt(SPRING.stiffness - decay * decay);
     const rest =
       Math.exp(-decay * s) * (Math.cos(speed * s) + (decay / speed) * Math.sin(speed * s));
-    const [start, end] = [pillFor(from.range), pillFor(to.range)];
-    pill.setAttribute('x', lerp(end[0], start[0], rest).toFixed(2));
-    pill.setAttribute('width', lerp(end[1], start[1], rest).toFixed(2));
+    const pillNow = pillFor(to.range).map((end, k) => lerp(end, from.pill[k], rest));
+    pill.setAttribute('x', pillNow[0].toFixed(2));
+    pill.setAttribute('width', pillNow[1].toFixed(2));
     pill.setAttribute('fill', coin.pill);
-    labels.forEach((label, i) =>
-      label.setAttribute('fill', i === shown.range ? coin.color : IDLE),
-    );
+    labels.forEach((label, i) => label.setAttribute('fill', i === to.range ? coin.color : IDLE));
+    return { coin: shown, days, pill: pillNow, change: change.now, day: day.now, fade, drawn };
   };
 
   /* —— Clock —— */
-  let playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let playing = !reduced;
   let visible = false;
   let time = 0;
   let before = 0;
   let raf = 0;
+  /** What is on screen now */
+  let view: View;
+  /** Range picked by the visitor, while the loop waits */
+  let picked: { from: View; coin: CoinName; range: number; elapsed: number } | undefined;
+
+  const draw = () => {
+    if (picked) view = render(picked.from, picked, picked.elapsed);
+    else {
+      const { from, to, elapsed } = stepAt(time);
+      view = render(viewOf(from), to, elapsed);
+    }
+  };
+  const release = () => {
+    if (!picked) return;
+    time = leaveAt(picked.coin, picked.range);
+    picked = undefined;
+    buttons.forEach((button) => button.setAttribute('aria-pressed', 'false'));
+  };
+  /** The loop, or the transition to a picked range, which also runs while paused */
+  const running = () => visible && (playing || (picked && picked.elapsed < SETTLED));
   const tick = (now: number) => {
     /* A late frame (background tab) does not skip part of the loop */
-    if (before) time = (time + Math.min(100, now - before)) % LOOP;
+    const dt = before ? Math.min(100, now - before) : 0;
     before = now;
-    render(time);
-    raf = requestAnimationFrame(tick);
+    if (picked) {
+      picked.elapsed += dt;
+      if (playing && picked.elapsed >= HOLD) release();
+    } else time = (time + dt) % LOOP;
+    draw();
+    raf = running() ? requestAnimationFrame(tick) : 0;
   };
   const sync = () => {
     cancelAnimationFrame(raf);
     before = 0;
-    if (playing && visible) raf = requestAnimationFrame(tick);
+    raf = running() ? requestAnimationFrame(tick) : 0;
     toggle.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
     toggle.querySelector('ion-icon')?.setAttribute('name', playing ? 'pause' : 'play');
+  };
+  const pick = (range: number) => {
+    /* ETH only has the month that the recording shows, so the longer ranges are BTC */
+    const coin = range > 0 ? 'btc' : (picked ?? stepAt(time).to).coin;
+    /* The range already picked only gets more time */
+    if (picked?.range === range && picked.coin === coin) {
+      picked.elapsed = Math.min(picked.elapsed, SETTLED);
+    } else picked = { from: view, coin, range, elapsed: reduced ? SETTLED : 0 };
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === range)));
+    draw();
+    sync();
   };
 
   const measure = () => {
     changeReels.measure();
     dayReels.measure();
-    render(time);
+    draw();
   };
   const abort = new AbortController();
   toggle.addEventListener(
     'click',
     () => {
       playing = !playing;
+      /* Play does not wait for the rest of the pick */
+      if (playing) release();
       sync();
     },
     { signal: abort.signal },
+  );
+  buttons.forEach((button, i) =>
+    button.addEventListener('click', () => pick(i), { signal: abort.signal }),
   );
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;

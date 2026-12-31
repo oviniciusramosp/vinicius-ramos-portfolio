@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOOP, RANGES, STEPS, changeOf, stepAt } from './price-chart';
+import { LOOP, RANGES, STEPS, changeOf, leaveAt, stepAt } from './price-chart';
 
 describe('price chart loop', () => {
   it('goes through the ranges and coins of the recording', () => {
@@ -18,6 +18,18 @@ describe('price chart loop', () => {
     expect(start.to).toBe(end.to);
     expect(start.from).toBe(end.from);
     expect(start.elapsed - end.elapsed).toBe(1);
+  });
+
+  it('goes on from the range that was picked', () => {
+    const next = (coin: 'btc' | 'eth', range: number) => {
+      const { from, to, elapsed } = stepAt(leaveAt(coin, range));
+      expect([from.coin, from.range, elapsed]).toEqual([coin, range, 0]);
+      return `${to.coin} ${RANGES[to.range]}`;
+    };
+    expect([0, 1, 2, 3].map((range) => next('btc', range))).toEqual([
+      'btc 89', 'btc 179', 'btc 365', 'btc 179',
+    ]);
+    expect(next('eth', 0)).toBe('btc 29');
   });
 
   it('shows the same change as the app', () => {
