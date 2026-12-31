@@ -10,7 +10,7 @@ import DeckSlider from '../../components/DeckSlider.astro';
 import SocialFan from '../../components/SocialFan.astro';
 import Device3D from '../../components/Device3D.astro';
 import WeightChart from '../../components/WeightChart.astro';
-import ScrollChart from '../../components/ScrollChart.astro';
+import PriceChart from '../../components/PriceChart.astro';
 import BodyMap from '../../components/BodyMap.astro';
 import NextProject from '../../components/NextProject.astro';
 import OptimizedImg from '../../components/OptimizedImg.astro';
@@ -543,20 +543,15 @@ const jsonLd = jsonLdGraph([
             );
           }
 
-          if (block.type === 'scroll-chart') {
+          if (block.type === 'price-chart') {
             return (
-              <ScrollChart alt={block.alt}>
-                <div class="case__section">
-                  <div class="case__section-inner">
-                    <h2 class="section-title">{block.title}</h2>
-                    <div class="case__copy">
-                      {block.paragraphs.map((p) => (
-                        <p class="body-text" set:html={inlineHtml(p)} />
-                      ))}
-                    </div>
+              <div class="case__media case__media--video case__media--video-copy">
+                <div class="case__video-inner">
+                  <div class="case-video-block">
+                    <PriceChart alt={block.alt} />
                   </div>
                 </div>
-              </ScrollChart>
+              </div>
             );
           }
 

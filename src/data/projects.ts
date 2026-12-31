@@ -259,13 +259,8 @@ export type CaseBlock =
       autoplay?: boolean;
     }
   | {
-      /**
-       * Crypto Bros chart sheet, pinned with its text while the page scroll goes through the
-       * time ranges (ScrollChart).
-       */
-      type: 'scroll-chart';
-      title: string;
-      paragraphs: string[];
+      /** Crypto Bros chart sheet redrawn in code, playing in a loop (PriceChart). */
+      type: 'price-chart';
       alt: string;
     }
   | {
@@ -613,11 +608,14 @@ export const projects: Project[] = [
         })),
       },
       {
-        type: 'scroll-chart',
+        type: 'section',
         title: 'Craft and continuity',
         paragraphs: [
           'I designed the full visual language: brand, interface, and educational materials written to make crypto approachable for beginners. Price charts **animate between time ranges** so users never lose their frame of reference when they switch periods; the path of price stays continuous instead of jumping into a new chart.',
         ],
+      },
+      {
+        type: 'price-chart',
         alt: 'Animated price chart preserving perspective across time ranges',
       },
       {
