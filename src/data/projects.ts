@@ -367,6 +367,7 @@ const HP = '/projects/hp-printables';
 const VC = '/projects/vibecheck';
 const MOOVE = '/projects/moove';
 const PEPX = '/projects/pepx';
+const HEX = '/projects/hexbeat';
 
 export const projects: Project[] = [
 {
@@ -1568,7 +1569,7 @@ export const projects: Project[] = [
     size: 'wide',
     priority: 50,
     href: '/projects/moove',
-    nextSlug: 'crypto-bros',
+    nextSlug: 'hexbeat',
     sections: [
       {
         title: 'From every practice, one brand',
@@ -1894,6 +1895,163 @@ export const projects: Project[] = [
         paragraphs: [
           'The **brand book** closed the project for the teams that print, post, and open doors every day, so new pieces can keep feeling like Moove without starting from a blank file.',
         ],
+      },
+    ],
+  },
+{
+    slug: 'hexbeat',
+    title: 'HexBeat',
+    year: '2026',
+    tags: ['VISION PRO'],
+    summary:
+      'A boxing rhythm game for Apple Vision Pro. Six pads float in a hexagon in front of the player, light runs to each one on the beat, and bare hands do the punching.',
+    cover: `${HEX}/cover.jpg`,
+    imageFit: 'cover',
+    size: 'wide',
+    priority: 95,
+    href: '/projects/hexbeat',
+    nextSlug: 'crypto-bros',
+    sections: [
+      {
+        title: 'A boxing machine with no machine',
+        paragraphs: [
+          'The idea came from two places. One is the hexagonal music boxing machine people hang on a wall at home, with padded targets that light up to a song. The other is Beat Saber, the VR game where you slice blocks to the rhythm with a controller in each hand.',
+          "HexBeat takes the machine off the wall. On Apple Vision Pro, a neon hexagon floats within arm's reach, in the player's own room, and hand tracking reads the punches.",
+        ],
+      },
+      {
+        title: 'Light that says when to punch',
+        paragraphs: [
+          'Every note is a pulse of light that leaves the center and reaches a pad exactly on the beat. The pads never move, so the skill is in the timing, and timing weighs the most in the score.',
+          'Two rules came from boxing. Any hand can hit any pad, so a color never means left or right. And two notes never land together, because nobody throws both fists at once.',
+        ],
+      },
+      {
+        title: 'Gold is the reward',
+        paragraphs: [
+          "Chained hits raise a multiplier up to 8x. At that point the hexagon turns gold and sparks trail from the player's hands, so a good run shows without reading the score.",
+          'The game can stay in the living room or move into a dark arena, such as a boxing ring with neon ropes.',
+        ],
+      },
+      {
+        title: 'Your songs, five levels',
+        paragraphs: [
+          'HexBeat comes with its own songs, and players can add audio files they own. The app finds the beats and writes the punches for five levels, from Easy to Expert+.',
+          'It is also a workout. Calories count up during the song, and each session can be saved to Apple Health as boxing.',
+        ],
+      },
+      {
+        title: 'When the light was wrong',
+        paragraphs: [
+          'Playing on the headset, the timing felt too strict. My recordings showed why: 45 of 46 punches that hit nothing came just before the scoring window opened. The pad was already lit, so I was punching when the light told me to.',
+          'In the next version, a pad stays lit for exactly as long as a punch counts.',
+        ],
+      },
+      {
+        title: 'On the App Store, with gloves on the way',
+        paragraphs: [
+          'HexBeat launched on the App Store for Apple Vision Pro in October 2026, free to download.',
+          "Version 1.1 is in testing. It adds 3D boxing gloves that follow the player's fingers, with 14 pairs to unlock by finishing songs, and a widget that hangs the current pair on a real wall.",
+        ],
+      },
+    ],
+    blocks: [
+      {
+        type: 'bento',
+        cells: [
+          { kind: 'image', src: `${HEX}/player-room.jpg`, alt: 'Illustration of a woman wearing a headset and punching a floating neon hexagon in a living room', span: '2x2', fit: 'cover', objectPosition: 'center top' },
+          { kind: 'image', src: `${HEX}/app-icon.png`, alt: 'HexBeat app icon: a neon hexagon with a light reaching one of its corners', span: '1x1', fit: 'contain', padded: true },
+          { kind: 'image', src: `${HEX}/song-cover.jpg`, alt: 'Cover of Cycle Complete, one of the songs in the game', span: '1x1', fit: 'cover', objectPosition: 'center top' },
+          { kind: 'image', src: `${HEX}/play-gold.jpg`, alt: 'The hexagon in gold at the 8x multiplier, floating in a living room', span: '2x2', fit: 'cover' },
+          { kind: 'image', src: `${HEX}/cover.jpg`, alt: 'Key art with two wrapped fists punching the neon hexagon in a dark arena', span: '2x1', fit: 'cover' },
+        ],
+      },
+      {
+        type: 'section',
+        title: 'A boxing machine with no machine',
+        paragraphs: [
+          'The idea came from two places. One is the hexagonal music boxing machine people hang on a wall at home, with padded targets that light up to a song. The other is **Beat Saber**, the VR game where you slice blocks to the rhythm with a controller in each hand.',
+          "**HexBeat** takes the machine off the wall. On Apple Vision Pro, a neon hexagon floats within arm's reach, in the player's own room, and **hand tracking** reads the punches.",
+        ],
+      },
+      {
+        type: 'gallery',
+        layout: 'pair',
+        images: [
+          { src: `${HEX}/boxing-machine.jpg`, alt: 'Illustration of a black hexagonal boxing machine with six round pads on a living room wall', fit: 'cover', aspect: '1.5' },
+          { src: `${HEX}/play-neon.jpg`, alt: 'HexBeat in a living room, with a neon hexagon and six round pads', fit: 'cover', aspect: '1.5' },
+        ],
+      },
+      {
+        type: 'section',
+        title: 'Light that says when to punch',
+        paragraphs: [
+          'Every note is a pulse of light that leaves the center and reaches a pad **exactly on the beat**. The pads never move, so the skill is in the timing, and timing weighs the most in the score.',
+          'Two rules came from boxing. **Any hand can hit any pad**, so a color never means left or right. And two notes never land together, because nobody throws both fists at once.',
+        ],
+      },
+      {
+        type: 'video',
+        src: `${HEX}/gameplay.mp4`,
+        poster: `${HEX}/gameplay-poster.jpg`,
+        alt: 'HexBeat gameplay in the ring arena: lights reach the pads on the beat and the hexagon turns gold at 8x',
+        aspect: '1.6',
+        controls: true,
+      },
+      {
+        type: 'section',
+        title: 'Gold is the reward',
+        paragraphs: [
+          "Chained hits raise a multiplier up to **8x**. At that point the hexagon turns gold and sparks trail from the player's hands, so a good run shows without reading the score.",
+          'The game can stay in the living room or move into a dark arena, such as a boxing ring with neon ropes.',
+        ],
+      },
+      {
+        type: 'section',
+        title: 'Your songs, five levels',
+        paragraphs: [
+          'HexBeat comes with its own songs, and players can add **audio files they own**. The app finds the beats and writes the punches for five levels, from Easy to Expert+.',
+          'It is also a workout. Calories count up during the song, and each session can be saved to **Apple Health** as boxing.',
+        ],
+      },
+      {
+        type: 'gallery',
+        layout: 'pair',
+        images: [
+          { src: `${HEX}/songs.jpg`, alt: 'HexBeat song list with the Originals and a Play button', fit: 'cover', aspect: '1.585' },
+          { src: `${HEX}/results.jpg`, alt: 'HexBeat results screen with rank, score, timing, power and accuracy on each pad', fit: 'cover', aspect: '1.585' },
+        ],
+      },
+      {
+        type: 'section',
+        title: 'When the light was wrong',
+        paragraphs: [
+          'Playing on the headset, the timing felt too strict. My recordings showed why: **45 of 46** punches that hit nothing came just before the scoring window opened. The pad was already lit, so I was punching when the light told me to.',
+          'In the next version, a pad stays lit for **exactly as long as a punch counts**.',
+        ],
+      },
+      {
+        type: 'bento',
+        columns: 3,
+        shell: 'content',
+        cells: [
+          { kind: 'image', src: `${HEX}/glove-hook.jpg`, alt: 'Golden boxing gloves hanging from a hook on a brick wall, from the HexBeat widget', span: '1x1', fit: 'cover' },
+          { kind: 'marquee', src: `${HEX}/gloves.png`, alt: 'The 14 boxing gloves in the game, from pink leather to gold', span: '2x1' },
+        ],
+      },
+      {
+        type: 'section',
+        title: 'On the App Store, with gloves on the way',
+        paragraphs: [
+          'HexBeat launched on the App Store for **Apple Vision Pro** in **October 2026**, free to download.',
+          "Version 1.1 is in testing. It adds 3D boxing gloves that follow the player's fingers, with **14 pairs** to unlock by finishing songs, and a widget that hangs the current pair on a real wall.",
+        ],
+        cta: {
+          label: 'App Store',
+          eyebrow: 'Download on the',
+          href: 'https://apps.apple.com/us/app/hexbeat-boxing-rhythm/id6827372551',
+          icon: 'apple',
+        },
       },
     ],
   },

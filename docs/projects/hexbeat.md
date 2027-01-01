@@ -1,0 +1,29 @@
+# HexBeat: case brief
+
+- **Slug / rota:** `hexbeat`, `/projects/hexbeat`
+- **Ano:** 2026 (App Store desde 29/10/2026, só Apple Vision Pro)
+- **Home:** card `wide`, `priority: 95`. O case da Moove aponta para este, e este para o Crypto Bros.
+- **Idioma:** inglês, como o resto do site
+
+## Ideia central
+
+A máquina de boxe saiu da parede e virou luz: o que o jogador vê precisa dizer exatamente quando socar.
+
+## Decisões editoriais
+
+- O texto separa o que está na loja (1.0) do que está em teste (1.1: luz do pad igual à janela de acerto, luvas 3D e
+  widget). Quando a 1.1 sair, atualizar as duas últimas seções.
+- A inspiração é citada como "hexagonal music boxing machine", sem marca, e Beat Saber pelo nome.
+- Sem métricas de uso nem avaliações. O único número de teste é "45 of 46", das gravações no aparelho.
+- O papel do Vini não está descrito em uma seção própria; a primeira pessoa aparece só nos testes dele no headset.
+
+## Imagens (`src/assets/projects/hexbeat/`)
+
+| Arquivo | Origem |
+|---|---|
+| `boxing-machine.jpg` | ilustração gerada por IA para este case (aparelho genérico, sem marca) |
+| `player-room.jpg`, `cover.jpg` | ilustrações geradas por IA, da divulgação do app |
+| `play-*.jpg`, `songs.jpg`, `results.jpg` | capturas do app no simulador, com dados de exemplo |
+| `app-icon.png`, `song-cover.jpg` | ícone e capa de uma música do app |
+| `gloves.png`, `glove-hook.jpg` | as 14 luvas e o widget, montados com as imagens do app |
+| `public/projects/hexbeat/gameplay.mp4` | 12 s de partida no simulador, sem som |
