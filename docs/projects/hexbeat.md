@@ -15,6 +15,9 @@ A máquina de boxe saiu da parede e virou luz: o que o jogador vê precisa dizer
   widget). Quando a 1.1 sair, atualizar as duas últimas seções.
 - A inspiração é citada como "hexagonal music boxing machine", sem marca, e Beat Saber pelo nome.
 - Sem métricas de uso nem avaliações. O único número de teste é "45 of 46", das gravações no aparelho.
+- Os ambientes citam os filmes que os inspiraram. Cenários e figuras são originais, e no app os filmes não aparecem.
+  Os quatro ambientes de filme ainda não foram lançados, por isso o texto diz "in the works". Atualizar quando saírem.
+- O app não lista os segredos dos ambientes. A página conta só alguns.
 - O papel do Vini não está descrito em uma seção própria; a primeira pessoa aparece só nos testes dele no headset.
 
 ## Imagens (`src/assets/projects/hexbeat/`)
@@ -24,6 +27,11 @@ A máquina de boxe saiu da parede e virou luz: o que o jogador vê precisa dizer
 | `boxing-machine.jpg` | ilustração gerada por IA para este case (aparelho genérico, sem marca) |
 | `player-room.jpg`, `cover.jpg` | ilustrações geradas por IA, da divulgação do app |
 | `play-*.jpg`, `songs.jpg`, `results.jpg` | capturas do app no simulador, com dados de exemplo |
-| `app-icon.png`, `song-cover.jpg` | ícone e capa de uma música do app |
+| `icon-back/middle/front.png` | as três camadas do ícone do app; no hover elas se separam, como no visionOS (`LayeredIcon.astro`) |
+| `song-*.jpg` | capas das músicas do app, no Cover Flow (`CoverFlow.astro`) |
+| `arena-*.jpg`, `secret-*.jpg` | ambientes e segredos, desenhados a partir dos arquivos 3D do jogo (`arena-ring` e `arena-skyline` são os cartões do app) |
+| `gloves-tab.jpg` | tela de luvas da 1.1, no simulador |
+| `public/projects/hexbeat/soundstage.mp4` | os quatro cenários do Soundstage, desenhados a partir dos arquivos 3D do jogo |
 | `gloves.png`, `glove-hook.jpg` | as 14 luvas e o widget, montados com as imagens do app |
-| `public/projects/hexbeat/gameplay.mp4` | 12 s de partida no simulador, sem som |
+| `public/projects/hexbeat/gameplay-room.mp4` | 14 s de partida na sala, no mosaico do topo, sem som |
+| `public/projects/hexbeat/gameplay.mp4` | 12 s de partida na arena, no simulador, sem som |

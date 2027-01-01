@@ -1,0 +1,122 @@
+---
+/**
+ * visionOS app icon: back, middle and front layers that separate in depth on hover,
+ * the way the system shows an icon the person is looking at.
+ * The pointer position tilts the icon and shifts the layers.
+ */
+import OptimizedImg from './OptimizedImg.astro';
+
+interface Props {
+  /** Image paths, from back to front, all with the same square canvas */
+  layers: [string, string, string];
+  alt: string;
+}
+
+const { layers, alt } = Astro.props;
+---
+
+<div class="layered-icon" role="img" aria-label={alt} data-layered-icon>
+  <div class="layered-icon__body">
+    {
+      layers.map((src) => (
+        <div class="layered-icon__layer">
+          <OptimizedImg src={src} alt="" preset="icon" loading="eager" objectFit="contain" />
+        </div>
+      ))
+    }
+    <div class="layered-icon__shine"></div>
+  </div>
+</div>
+
+<script>
+  function bindLayeredIcons() {
+    document.querySelectorAll<HTMLElement>('[data-layered-icon]').forEach((icon) => {
+      if (icon.dataset.bound) return;
+      icon.dataset.bound = 'true';
+
+      icon.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const box = icon.getBoundingClientRect();
+        /* -1 to 1 from the center; the box itself never moves, so there is no feedback loop */
+        icon.style.setProperty('--x', String(((e.clientX - box.left) / box.width) * 2 - 1));
+        icon.style.setProperty('--y', String(((e.clientY - box.top) / box.height) * 2 - 1));
+      });
+      icon.addEventListener('pointerleave', () => {
+        icon.style.removeProperty('--x');
+        icon.style.removeProperty('--y');
+      });
+    });
+  }
+
+  bindLayeredIcons();
+  document.addEventListener('astro:page-load', bindLayeredIcons);
+</script>
+
+<style>
+  .layered-icon {
+    --x: 0;
+    --y: 0;
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    max-width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    perspective: 700px;
+  }
+
+  .layered-icon__body,
+  .layered-icon__layer {
+    position: absolute;
+    inset: 0;
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15),
+      filter 0.45s ease;
+  }
+
+  .layered-icon__body {
+    transform-style: preserve-3d;
+  }
+
+  .layered-icon__shine {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at calc(50% + var(--x) * 35%) calc(50% + var(--y) * 35%),
+      rgba(255, 255, 255, 0.22),
+      transparent 60%
+    );
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .layered-icon:hover .layered-icon__body {
+    transform: scale(1.06) rotateX(calc(var(--y) * -12deg)) rotateY(calc(var(--x) * 12deg));
+    /* Follow the pointer closely once the icon is open */
+    transition-duration: 0.25s;
+  }
+
+  .layered-icon:hover .layered-icon__layer:nth-child(2) {
+    transform: translateZ(34px);
+    filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.5));
+  }
+
+  .layered-icon:hover .layered-icon__layer:nth-child(3) {
+    transform: translateZ(76px);
+    filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.5));
+  }
+
+  .layered-icon:hover .layered-icon__shine {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .layered-icon .layered-icon__body,
+    .layered-icon .layered-icon__layer:nth-child(n) {
+      transform: none;
+      transition: none;
+    }
+  }
+</style>

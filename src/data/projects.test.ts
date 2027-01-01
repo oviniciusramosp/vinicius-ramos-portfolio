@@ -66,6 +66,14 @@ function collectBlockSrcs(
       }
       if (cell.kind === 'device-3d') push(cell.screen);
       if (cell.kind === 'marquee') push(cell.src);
+      if (cell.kind === 'layered-icon') cell.layers.forEach((src) => push(src));
+      if (cell.kind === 'cover-flow') {
+        for (const cover of cell.covers) push(cover.src);
+      }
+      if (cell.kind === 'video') {
+        push(cell.src);
+        push(cell.poster);
+      }
       if (cell.kind === 'social-fan') {
         for (const image of cell.images) push(image.src);
       }

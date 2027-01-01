@@ -156,6 +156,32 @@ export type CaseBentoCell =
       surface?: 'dark' | 'light';
     }
   | {
+      /** visionOS app icon whose layers separate in depth on hover (LayeredIcon). */
+      kind: 'layered-icon';
+      /** Back, middle and front images, all with the same square canvas */
+      layers: [string, string, string];
+      alt: string;
+      span?: CaseBentoSpan;
+      surface?: 'dark' | 'light';
+    }
+  | {
+      /** Album covers in a Cover Flow (CoverFlow). */
+      kind: 'cover-flow';
+      covers: { src: string; title: string }[];
+      alt: string;
+      span?: CaseBentoSpan;
+      surface?: 'dark' | 'light';
+    }
+  | {
+      /** Muted video that plays in a loop. With reduced motion, only the poster shows. */
+      kind: 'video';
+      src: string;
+      poster: string;
+      alt: string;
+      span?: CaseBentoSpan;
+      surface?: 'dark' | 'light';
+    }
+  | {
       /** Strip that scrolls sideways in an endless loop. */
       kind: 'marquee';
       /** One image with every item, spaced so that its end meets its start */
@@ -1930,7 +1956,14 @@ export const projects: Project[] = [
         title: 'Gold is the reward',
         paragraphs: [
           "Chained hits raise a multiplier up to 8x. At that point the hexagon turns gold and sparks trail from the player's hands, so a good run shows without reading the score.",
-          'The game can stay in the living room or move into a dark arena, such as a boxing ring with neon ropes.',
+        ],
+      },
+      {
+        title: 'Arenas with secrets',
+        paragraphs: [
+          'A song can play in the living room or inside an arena. Two arenas are neon stages, a boxing ring and a city skyline. Four more are in the works, and each one nods to a fight movie.',
+          "Pier '86 is a karate final at sunset, after The Karate Kid. Soundstage films a training montage in the spirit of Rocky III, and every new multiplier drops in another painted set. Cloud Temple, a wink at Kung Fu Panda, trains a capybara. 72 Steps climbs the museum stairs from Rocky, with light rising as the streak grows.",
+          'Every arena also hides things the game never mentions. The capybara balances one more orange at every 50 hits in a row, and its stone guardians can draw a giant one in the sky. A flawless song turns the bronze boxer to gold. And in all six arenas sleeps the same black cat, which looks up when a streak reaches 50.',
         ],
       },
       {
@@ -1960,10 +1993,39 @@ export const projects: Project[] = [
         type: 'bento',
         cells: [
           { kind: 'image', src: `${HEX}/player-room.jpg`, alt: 'Illustration of a woman wearing a headset and punching a floating neon hexagon in a living room', span: '2x2', fit: 'cover', objectPosition: 'center top' },
-          { kind: 'image', src: `${HEX}/app-icon.png`, alt: 'HexBeat app icon: a neon hexagon with a light reaching one of its corners', span: '1x1', fit: 'contain', padded: true },
-          { kind: 'image', src: `${HEX}/song-cover.jpg`, alt: 'Cover of Cycle Complete, one of the songs in the game', span: '1x1', fit: 'cover', objectPosition: 'center top' },
-          { kind: 'image', src: `${HEX}/play-gold.jpg`, alt: 'The hexagon in gold at the 8x multiplier, floating in a living room', span: '2x2', fit: 'cover' },
-          { kind: 'image', src: `${HEX}/cover.jpg`, alt: 'Key art with two wrapped fists punching the neon hexagon in a dark arena', span: '2x1', fit: 'cover' },
+          {
+            kind: 'layered-icon',
+            layers: [`${HEX}/icon-back.png`, `${HEX}/icon-middle.png`, `${HEX}/icon-front.png`],
+            alt: 'HexBeat app icon: a neon hexagon with a light reaching one of its corners',
+            span: '1x1',
+          },
+          {
+            kind: 'cover-flow',
+            alt: 'Covers of the songs in the game',
+            span: '1x1',
+            covers: (
+              [
+                ['concrete-crown', 'Concrete Crown'],
+                ['apex-maneuver', 'Apex Maneuver'],
+                ['red-lights-in-our-eyes', 'Red Lights in Our Eyes'],
+                ['chin-down-ready', 'Chin Down Ready'],
+                ['cycle-complete', 'Cycle Complete'],
+                ['knockout-threshold', 'Knockout Threshold'],
+                ['tracing-the-walls', 'Tracing the Walls'],
+                ['twelve-ounces', 'Twelve Ounces'],
+                ['nickel-and-sweat', 'Nickel and Sweat'],
+                ['blood-soaked-throne', 'Blood Soaked Throne'],
+              ] as const
+            ).map(([file, title]) => ({ src: `${HEX}/song-${file}.jpg`, title })),
+          },
+          {
+            kind: 'video',
+            src: `${HEX}/gameplay-room.mp4`,
+            poster: `${HEX}/gameplay-room-poster.jpg`,
+            alt: 'HexBeat gameplay in a living room: the neon hexagon turns gold at the 8x multiplier',
+            span: '2x2',
+          },
+          { kind: 'marquee', src: `${HEX}/gloves.png`, alt: 'The 14 boxing gloves in the game, from pink leather to gold', span: '2x1' },
         ],
       },
       {
@@ -2003,7 +2065,46 @@ export const projects: Project[] = [
         title: 'Gold is the reward',
         paragraphs: [
           "Chained hits raise a multiplier up to **8x**. At that point the hexagon turns gold and sparks trail from the player's hands, so a good run shows without reading the score.",
-          'The game can stay in the living room or move into a dark arena, such as a boxing ring with neon ropes.',
+        ],
+      },
+      {
+        type: 'section',
+        title: 'Arenas with secrets',
+        paragraphs: [
+          'A song can play in the living room or inside an arena. Two arenas are neon stages, a boxing ring and a city skyline. Four more are in the works, and each one nods to a fight movie.',
+          "**Pier '86** is a karate final at sunset, after The Karate Kid. **Soundstage** films a training montage in the spirit of Rocky III, and every new multiplier drops in another painted set. **Cloud Temple**, a wink at Kung Fu Panda, trains a capybara. **72 Steps** climbs the museum stairs from Rocky, with light rising as the streak grows.",
+        ],
+      },
+      {
+        type: 'bento',
+        cells: [
+          {
+            kind: 'video',
+            src: `${HEX}/soundstage.mp4`,
+            poster: `${HEX}/soundstage-poster.jpg`,
+            alt: 'The Soundstage arena changing its painted set: a brick gym, a beach, a snowy mountain and a boxing ring',
+            span: '2x2',
+          },
+          { kind: 'image', src: `${HEX}/arena-pier.jpg`, alt: "The Pier '86 arena: a neon sign, a Ferris wheel and an arcade machine over the sea at sunset", span: '2x1', fit: 'cover' },
+          { kind: 'image', src: `${HEX}/arena-ring.jpg`, alt: 'The Ring arena: neon ropes and a crowd in the dark behind the hexagon', span: '1x1', fit: 'cover' },
+          { kind: 'image', src: `${HEX}/arena-skyline.jpg`, alt: 'The Skyline arena: hexagonal neon arches and blurred city lights behind the hexagon', span: '1x1', fit: 'cover' },
+          { kind: 'image', src: `${HEX}/arena-temple.jpg`, alt: 'The Cloud Temple arena: a red gate, stone animals and mountains above the clouds', span: '2x1', fit: 'cover' },
+          { kind: 'image', src: `${HEX}/arena-steps.jpg`, alt: 'The 72 Steps arena: a long staircase with lit steps over a city at dawn', span: '2x1', fit: 'cover' },
+        ],
+      },
+      {
+        type: 'section',
+        paragraphs: [
+          'Every arena also hides things the game never mentions. The capybara balances one more orange at every 50 hits in a row, and its stone guardians can draw a giant one in the sky. A flawless song turns the bronze boxer to gold. And in all six arenas sleeps **the same black cat**, which looks up when a streak reaches 50.',
+        ],
+      },
+      {
+        type: 'bento',
+        cells: [
+          { kind: 'image', src: `${HEX}/secret-capybara.jpg`, alt: 'A capybara in a karate uniform with a golden belt and four oranges stacked on its head', span: '1x1', fit: 'cover' },
+          { kind: 'image', src: `${HEX}/secret-constellation.jpg`, alt: 'A constellation in the shape of a capybara above the temple gate', span: '1x1', fit: 'cover' },
+          { kind: 'image', src: `${HEX}/secret-boxer.jpg`, alt: 'A golden statue of a boxer with both arms raised in front of a museum', span: '1x1', fit: 'cover' },
+          { kind: 'image', src: `${HEX}/secret-cat.jpg`, alt: 'A black cat with yellow eyes and a pale hexagon on its fur', span: '1x1', fit: 'cover' },
         ],
       },
       {
@@ -2031,12 +2132,11 @@ export const projects: Project[] = [
         ],
       },
       {
-        type: 'bento',
-        columns: 3,
-        shell: 'content',
-        cells: [
-          { kind: 'image', src: `${HEX}/glove-hook.jpg`, alt: 'Golden boxing gloves hanging from a hook on a brick wall, from the HexBeat widget', span: '1x1', fit: 'cover' },
-          { kind: 'marquee', src: `${HEX}/gloves.png`, alt: 'The 14 boxing gloves in the game, from pink leather to gold', span: '2x1' },
+        type: 'gallery',
+        layout: 'pair',
+        images: [
+          { src: `${HEX}/gloves-tab.jpg`, alt: 'HexBeat gloves screen, with a pink 3D glove and the pairs to unlock', fit: 'cover', aspect: '1.585' },
+          { src: `${HEX}/glove-hook.jpg`, alt: 'Golden boxing gloves hanging from a hook on a brick wall, from the HexBeat widget', fit: 'cover', aspect: '1.585' },
         ],
       },
       {
