@@ -13,7 +13,7 @@ O mesmo plano alimentar visto dos dois lados: a nutricionista que escreve (dashb
 
 - Um case só para os dois produtos, porque um não faz sentido sem o outro.
 - Sem métricas, depoimentos ou motivos da cliente: não há fonte confirmada.
-- O texto não diz que o app está na App Store. Quando for lançado, trocar a seção "Where it stands" e incluir o botão da loja.
+- O app foi enviado para a App Store e ainda não está disponível (janeiro de 2027). Quando for lançado, trocar a seção "Where it stands" e incluir o botão da loja.
 - O app é apresentado como iPhone e Android, com a mesma linguagem visual. Widgets, Apple Watch, Apple Health e Apple Intelligence aparecem só como recursos do iPhone.
 - A identidade visual não é atribuída a ninguém no texto.
 

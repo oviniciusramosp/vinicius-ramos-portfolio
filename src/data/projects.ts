@@ -2147,7 +2147,7 @@ export const projects: Project[] = [
         title: 'One plan, two sides of the table',
         paragraphs: [
           'A nutritionist writes a diet at a desk. The patient follows it in a kitchen, a restaurant or a supermarket aisle. For Carol Agostini, a nutritionist in Florianópolis, Brazil, I designed and built a product for each side: a dashboard where she runs her practice and an app for her patients, with the same visual language on iPhone and Android.',
-          'Both work on the same plan. When Carol changes an active diet in the dashboard, the patient sees the new version in the app.',
+          'I made both on my own, from design to code, with the help of AI. They work on the same plan: when Carol changes an active diet in the dashboard, the patient sees the new version in the app.',
           'Her home screen opens with the diets still to be built and the days left to deliver each one, then the next appointments.',
         ],
       },
@@ -2197,7 +2197,7 @@ export const projects: Project[] = [
       {
         title: 'Where it stands',
         paragraphs: [
-          'The dashboard is live. The iPhone app is in TestFlight, ahead of its App Store release, with widgets and an Apple Watch app for the next meal, water and goals. The Android version is not out yet.',
+          'The dashboard is live. The iPhone app has been submitted to the App Store and is not available yet. It comes with widgets and an Apple Watch app for the next meal, water and goals. The Android version is not out yet.',
         ],
       },
     ],
@@ -2242,7 +2242,7 @@ export const projects: Project[] = [
         title: 'One plan, two sides of the table',
         paragraphs: [
           'A nutritionist writes a diet at a desk. The patient follows it in a kitchen, a restaurant or a supermarket aisle. For **Carol Agostini**, a nutritionist in Florianópolis, Brazil, I designed and built a product for each side: a **dashboard** where she runs her practice and an **app** for her patients, with the same visual language on iPhone and Android.',
-          'Both work on the same plan. When Carol changes an active diet in the dashboard, the patient sees the new version in the app.',
+          'I made both on my own, from design to code, with the help of AI. They work on the same plan: when Carol changes an active diet in the dashboard, the patient sees the new version in the app.',
           'Her home screen opens with the diets still to be built and the days left to deliver each one, then the next appointments.',
         ],
       },
@@ -2375,7 +2375,7 @@ export const projects: Project[] = [
         type: 'section',
         title: 'Where it stands',
         paragraphs: [
-          'The dashboard is live. The iPhone app is in **TestFlight**, ahead of its App Store release, with widgets and an **Apple Watch** app for the next meal, water and goals. The Android version is not out yet.',
+          'The dashboard is live. The iPhone app has been **submitted to the App Store** and is not available yet. It comes with widgets and an **Apple Watch** app for the next meal, water and goals. The Android version is not out yet.',
         ],
       },
     ],
