@@ -1,4 +1,4 @@
-# Carol Agostini: case brief
+# Nutri Carol Agostini: case brief
 
 - **Slug / rota:** `carol-agostini`, `/projects/carol-agostini`
 - **Ano:** 2026
@@ -14,6 +14,7 @@ O mesmo plano alimentar visto dos dois lados: a nutricionista que escreve (dashb
 - Um case só para os dois produtos, porque um não faz sentido sem o outro.
 - Sem métricas, depoimentos ou motivos da cliente: não há fonte confirmada.
 - O texto não diz que o app está na App Store. Quando for lançado, trocar a seção "Where it stands" e incluir o botão da loja.
+- O app é apresentado como iPhone e Android, com a mesma linguagem visual. Widgets, Apple Watch, Apple Health e Apple Intelligence aparecem só como recursos do iPhone.
 - A identidade visual não é atribuída a ninguém no texto.
 
 ## Imagens (`src/assets/projects/carol-agostini/`)
@@ -25,7 +26,7 @@ Todas vêm dos produtos reais com pacientes inventados. Nunca usar uma tela com 
 | `app-*.png` | telas do app na moldura de iPhone de `src/assets/devices`, recolorida de laranja para prata |
 | `screen-diet.jpg` | tela da dieta, sem moldura, para o iPhone 3D |
 | `widgets.png` | os widgets do iPhone, desenhados pelo código deles com dados inventados |
-| `watch-screens.png` | as três telas do app do Apple Watch, com moldura desenhada |
+| `watch-screens.png` | as três telas do app do Apple Watch, em caixa prata desenhada, com coroa e pulseira |
 | `dash-*.jpg` | dashboard rodando localmente com um banco de teste |
 | `cover.jpg` | montagem do editor de dietas com a tela do app |
 

@@ -2131,11 +2131,11 @@ export const projects: Project[] = [
   },
   {
     slug: 'carol-agostini',
-    title: 'Carol Agostini',
+    title: 'Nutri Carol Agostini',
     year: '2026',
     tags: ['MOBILE', 'WEB', 'AI'],
     summary:
-      'An iPhone app for the patients of a Brazilian nutritionist and the dashboard she runs her practice on, designed and built as two views of the same meal plan.',
+      'An app for the patients of a Brazilian nutritionist, with one visual language for iPhone and Android, and the dashboard she runs her practice on, built around the same meal plan.',
     cover: `${CAROL}/cover.jpg`,
     imageFit: 'cover',
     size: 'wide',
@@ -2146,7 +2146,7 @@ export const projects: Project[] = [
       {
         title: 'One plan, two sides of the table',
         paragraphs: [
-          'A nutritionist writes a diet at a desk. The patient follows it in a kitchen, a restaurant or a supermarket aisle. For Carol Agostini, a nutritionist in Florianópolis, Brazil, I designed and built a product for each side: a dashboard where she runs her practice and an iPhone app for her patients.',
+          'A nutritionist writes a diet at a desk. The patient follows it in a kitchen, a restaurant or a supermarket aisle. For Carol Agostini, a nutritionist in Florianópolis, Brazil, I designed and built a product for each side: a dashboard where she runs her practice and an app for her patients, with the same visual language on iPhone and Android.',
           'Both work on the same plan. When Carol changes an active diet in the dashboard, the patient sees the new version in the app.',
           'Her home screen opens with the diets still to be built and the days left to deliver each one, then the next appointments.',
         ],
@@ -2154,7 +2154,7 @@ export const projects: Project[] = [
       {
         title: 'What happens between meals',
         paragraphs: [
-          'The patient’s home screen keeps sleep, water and calories burned side by side. Sleep and calories come from Apple Health. Water is logged in the app, from a widget or on the watch.',
+          'On iPhone, the home screen keeps sleep, water and calories burned side by side. Sleep and calories come from Apple Health. Water is logged in the app, from a widget or on the watch.',
           'Each card opens its own history, with the average and the days behind it.',
         ],
       },
@@ -2197,7 +2197,7 @@ export const projects: Project[] = [
       {
         title: 'Where it stands',
         paragraphs: [
-          'The dashboard is live. The iPhone app is in TestFlight, ahead of its App Store release, with widgets and an Apple Watch app for the next meal, water and goals.',
+          'The dashboard is live. The iPhone app is in TestFlight, ahead of its App Store release, with widgets and an Apple Watch app for the next meal, water and goals. The Android version is not out yet.',
         ],
       },
     ],
@@ -2223,10 +2223,9 @@ export const projects: Project[] = [
           {
             kind: 'image',
             src: `${CAROL}/watch-screens.png`,
-            alt: 'Three Apple Watch screens: next meal, water and goals',
+            alt: 'Three Apple Watches showing the next meal, water and goals',
             span: '2x1',
-            fit: 'contain',
-            padded: true,
+            fit: 'cover',
           },
           {
             kind: 'image',
@@ -2242,7 +2241,7 @@ export const projects: Project[] = [
         type: 'section',
         title: 'One plan, two sides of the table',
         paragraphs: [
-          'A nutritionist writes a diet at a desk. The patient follows it in a kitchen, a restaurant or a supermarket aisle. For **Carol Agostini**, a nutritionist in Florianópolis, Brazil, I designed and built a product for each side: a **dashboard** where she runs her practice and an **iPhone app** for her patients.',
+          'A nutritionist writes a diet at a desk. The patient follows it in a kitchen, a restaurant or a supermarket aisle. For **Carol Agostini**, a nutritionist in Florianópolis, Brazil, I designed and built a product for each side: a **dashboard** where she runs her practice and an **app** for her patients, with the same visual language on iPhone and Android.',
           'Both work on the same plan. When Carol changes an active diet in the dashboard, the patient sees the new version in the app.',
           'Her home screen opens with the diets still to be built and the days left to deliver each one, then the next appointments.',
         ],
@@ -2256,7 +2255,7 @@ export const projects: Project[] = [
         type: 'section',
         title: 'What happens between meals',
         paragraphs: [
-          'The patient’s home screen keeps **sleep, water and calories burned** side by side. Sleep and calories come from Apple Health. Water is logged in the app, from a widget or on the watch.',
+          'On iPhone, the home screen keeps **sleep, water and calories burned** side by side. Sleep and calories come from Apple Health. Water is logged in the app, from a widget or on the watch.',
           'Each card opens its own history, with the average and the days behind it.',
         ],
       },
@@ -2376,7 +2375,7 @@ export const projects: Project[] = [
         type: 'section',
         title: 'Where it stands',
         paragraphs: [
-          'The dashboard is live. The iPhone app is in **TestFlight**, ahead of its App Store release, with widgets and an **Apple Watch** app for the next meal, water and goals.',
+          'The dashboard is live. The iPhone app is in **TestFlight**, ahead of its App Store release, with widgets and an **Apple Watch** app for the next meal, water and goals. The Android version is not out yet.',
         ],
       },
     ],
