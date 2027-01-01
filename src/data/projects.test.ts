@@ -91,6 +91,15 @@ function collectBlockSrcs(
     push(block.poster);
     return;
   }
+  if (block.type === 'panoramas') {
+    for (const slide of block.slides) {
+      for (const view of slide.views) {
+        push(`${view}-4k.webp`);
+        if (slide.views.length === 1) push(`${view}-6k.webp`);
+      }
+    }
+    return;
+  }
   if (block.type === 'scroll-gallery') {
     for (const item of block.items) push(item.image);
   }

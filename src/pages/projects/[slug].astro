@@ -14,6 +14,7 @@ import PriceChart from '../../components/PriceChart.astro';
 import BodyMap from '../../components/BodyMap.astro';
 import CoverFlow from '../../components/CoverFlow.astro';
 import LayeredIcon from '../../components/LayeredIcon.astro';
+import Panorama360 from '../../components/Panorama360.astro';
 import NextProject from '../../components/NextProject.astro';
 import OptimizedImg from '../../components/OptimizedImg.astro';
 import {
@@ -566,6 +567,14 @@ const jsonLd = jsonLdGraph([
                 entrance={block.entrance ?? false}
                 ariaLabel={block.ariaLabel ?? block.title ?? 'Gallery'}
               />
+            );
+          }
+
+          if (block.type === 'panoramas') {
+            return (
+              <div class="case__media case__media--bento">
+                <Panorama360 slides={block.slides} alt={block.alt} />
+              </div>
             );
           }
 

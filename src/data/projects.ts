@@ -290,6 +290,20 @@ export type CaseBlock =
       alt: string;
     }
   | {
+      /** Slideshow of 360° pictures the visitor drags to look around (Panorama360). */
+      type: 'panoramas';
+      alt: string;
+      slides: {
+        title: string;
+        alt: string;
+        /** Base paths in `public/`, without `-4k.webp` / `-6k.webp`; several views fade into each other. */
+        views: string[];
+        /** Direction it opens to, in degrees */
+        yaw?: number;
+        pitch?: number;
+      }[];
+    }
+  | {
       type: 'video';
       src: string;
       /** Accessible label (used as aria-label) */
@@ -1984,7 +1998,7 @@ export const projects: Project[] = [
         title: 'On the App Store, with gloves on the way',
         paragraphs: [
           'HexBeat launched on the App Store for Apple Vision Pro in October 2026, free to download.',
-          "Version 1.1 is in testing. It adds 3D boxing gloves that follow the player's fingers, with 14 pairs to unlock by finishing songs, and a widget that hangs the current pair on a real wall.",
+          "Version 1.1 is in testing. It adds 3D boxing gloves that follow the player's fingers and come in 14 pairs, unlocked by finishing songs.",
         ],
       },
     ],
@@ -2076,20 +2090,19 @@ export const projects: Project[] = [
         ],
       },
       {
-        type: 'bento',
-        cells: [
+        type: 'panoramas',
+        alt: 'The six HexBeat arenas in 360°',
+        slides: [
+          { title: "Pier '86", alt: "Pier '86: a wooden pier at sunset with a neon sign, a Ferris wheel, an arcade machine and a judges' table", views: [`${HEX}/360/pier`], yaw: 10, pitch: 8 },
           {
-            kind: 'video',
-            src: `${HEX}/soundstage.mp4`,
-            poster: `${HEX}/soundstage-poster.jpg`,
-            alt: 'The Soundstage arena changing its painted set: a brick gym, a beach, a snowy mountain and a boxing ring',
-            span: '2x2',
+            title: 'Soundstage',
+            alt: 'Soundstage: a film studio whose painted set changes from a gym to a beach, a snowy mountain and a boxing ring',
+            views: [`${HEX}/360/soundstage-gym`, `${HEX}/360/soundstage-beach`, `${HEX}/360/soundstage-mountain`, `${HEX}/360/soundstage-final`],
           },
-          { kind: 'image', src: `${HEX}/arena-pier.jpg`, alt: "The Pier '86 arena: a neon sign, a Ferris wheel and an arcade machine over the sea at sunset", span: '2x1', fit: 'cover' },
-          { kind: 'image', src: `${HEX}/arena-ring.jpg`, alt: 'The Ring arena: neon ropes and a crowd in the dark behind the hexagon', span: '1x1', fit: 'cover' },
-          { kind: 'image', src: `${HEX}/arena-skyline.jpg`, alt: 'The Skyline arena: hexagonal neon arches and blurred city lights behind the hexagon', span: '1x1', fit: 'cover' },
-          { kind: 'image', src: `${HEX}/arena-temple.jpg`, alt: 'The Cloud Temple arena: a red gate, stone animals and mountains above the clouds', span: '2x1', fit: 'cover' },
-          { kind: 'image', src: `${HEX}/arena-steps.jpg`, alt: 'The 72 Steps arena: a long staircase with lit steps over a city at dawn', span: '2x1', fit: 'cover' },
+          { title: 'Cloud Temple', alt: 'Cloud Temple: a stone courtyard above the clouds with a red gate, animal statues, a gong and a capybara', views: [`${HEX}/360/temple`] },
+          { title: '72 Steps', alt: '72 Steps: the top of a long staircase over a city at dawn, with a museum and a bronze boxer behind', views: [`${HEX}/360/steps`] },
+          { title: 'Ring', alt: 'Ring: a boxing ring with neon ropes, surrounded by a crowd in the dark', views: [`${HEX}/360/ring`] },
+          { title: 'Skyline', alt: 'Skyline: a floor of hexagonal tiles and neon arches, with a blurred city all around', views: [`${HEX}/360/skyline`] },
         ],
       },
       {
@@ -2133,10 +2146,9 @@ export const projects: Project[] = [
       },
       {
         type: 'gallery',
-        layout: 'pair',
+        layout: 'single',
         images: [
           { src: `${HEX}/gloves-tab.jpg`, alt: 'HexBeat gloves screen, with a pink 3D glove and the pairs to unlock', fit: 'cover', aspect: '1.585' },
-          { src: `${HEX}/glove-hook.jpg`, alt: 'Golden boxing gloves hanging from a hook on a brick wall, from the HexBeat widget', fit: 'cover', aspect: '1.585' },
         ],
       },
       {
@@ -2144,7 +2156,7 @@ export const projects: Project[] = [
         title: 'On the App Store, with gloves on the way',
         paragraphs: [
           'HexBeat launched on the App Store for **Apple Vision Pro** in **October 2026**, free to download.',
-          "Version 1.1 is in testing. It adds 3D boxing gloves that follow the player's fingers, with **14 pairs** to unlock by finishing songs, and a widget that hangs the current pair on a real wall.",
+          "Version 1.1 is in testing. It adds 3D boxing gloves that follow the player's fingers and come in **14 pairs**, unlocked by finishing songs.",
         ],
         cta: {
           label: 'App Store',
