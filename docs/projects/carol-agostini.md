@@ -22,7 +22,7 @@ Todas vêm dos produtos reais com pacientes inventados. Nunca usar uma tela com 
 
 | Arquivo | Origem |
 |---|---|
-| `app-*.png` | telas do app na moldura de iPhone de `src/assets/devices`, a mesma do Crypto Bros |
+| `app-*.png` | telas do app na moldura de iPhone de `src/assets/devices`, recolorida de laranja para prata |
 | `screen-diet.jpg` | tela da dieta, sem moldura, para o iPhone 3D |
 | `widgets.png` | os widgets do iPhone, desenhados pelo código deles com dados inventados |
 | `watch-screens.png` | as três telas do app do Apple Watch, com moldura desenhada |
