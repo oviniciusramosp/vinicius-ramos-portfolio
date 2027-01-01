@@ -22,7 +22,11 @@ Todas vêm dos produtos reais com pacientes inventados. Nunca usar uma tela com 
 
 | Arquivo | Origem |
 |---|---|
-| `app-*.png`, `screen-diet.jpg` | telas do app feitas para a loja, recortadas no aparelho |
-| `watch-water.png` | tela do app do Apple Watch, com moldura desenhada |
+| `app-*.png` | telas do app na moldura de iPhone de `src/assets/devices`, a mesma do Crypto Bros |
+| `screen-diet.jpg` | tela da dieta, sem moldura, para o iPhone 3D |
+| `widgets.png` | os widgets do iPhone, desenhados pelo código deles com dados inventados |
+| `watch-screens.png` | as três telas do app do Apple Watch, com moldura desenhada |
 | `dash-*.jpg` | dashboard rodando localmente com um banco de teste |
 | `cover.jpg` | montagem do editor de dietas com a tela do app |
+
+A tela do assistente de fotos usa uma parede desenhada no lugar da câmera: nunca usar foto de pessoa real ali.

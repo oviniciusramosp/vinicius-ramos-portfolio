@@ -2152,6 +2152,13 @@ export const projects: Project[] = [
         ],
       },
       {
+        title: 'What happens between meals',
+        paragraphs: [
+          'The patient’s home screen keeps sleep, water and calories burned side by side. Sleep and calories come from Apple Health. Water is logged in the app, from a widget or on the watch.',
+          'Each card opens its own history, with the average and the days behind it.',
+        ],
+      },
+      {
         title: 'A day of meals in one grid',
         paragraphs: [
           'Carol often prescribes by portions instead of fixed foods: one of protein, two of bread, one of fruit. The diet editor puts that method on screen, with meals as rows, the 15 food groups as columns, and calories and macros added up as she types.',
@@ -2169,6 +2176,15 @@ export const projects: Project[] = [
         paragraphs: [
           'Patients log meals with a photo and a few words. In the dashboard, those entries become a wall of photos that Carol can scan between appointments, with a filter for the ones she has not answered.',
           'Her reaction or comment goes back to the same photo in the app.',
+        ],
+      },
+      {
+        title: 'A score, a menu, a photo',
+        paragraphs: [
+          'Some questions come up when Carol is not around, so the app has a tool for each.',
+          'Product score: scan a barcode and the label becomes a rating from 0 to 100. When Carol has reviewed the product, her score and comment take the place of the computed one.',
+          'Menu check: photograph a restaurant menu and the app ranks the dishes against the meal in the plan. The menu is read on the iPhone, with Apple Intelligence.',
+          'Photo assistant: the phone stands on its own, an outline shows where to stand and a voice guides the four progress photos. Nothing is sent before the patient reviews them.',
         ],
       },
       {
@@ -2198,17 +2214,17 @@ export const projects: Project[] = [
           },
           {
             kind: 'image',
-            src: `${CAROL}/app-icon.png`,
-            alt: 'App icon',
-            span: '1x1',
+            src: `${CAROL}/widgets.png`,
+            alt: 'iPhone widgets: water of the day, next meal and goals left',
+            span: '2x2',
             fit: 'contain',
             padded: true,
           },
           {
             kind: 'image',
-            src: `${CAROL}/watch-water.png`,
-            alt: 'Water log on Apple Watch, at 1.25 of 2 liters',
-            span: '1x1',
+            src: `${CAROL}/watch-screens.png`,
+            alt: 'Three Apple Watch screens: next meal, water and goals',
+            span: '2x1',
             fit: 'contain',
             padded: true,
           },
@@ -2235,6 +2251,35 @@ export const projects: Project[] = [
         type: 'gallery',
         layout: 'single',
         images: [{ src: `${CAROL}/dash-home.jpg`, alt: 'Dashboard home with the diets to build, the next appointments and the week’s birthdays', fit: 'cover', aspect: '1.756' }],
+      },
+      {
+        type: 'section',
+        title: 'What happens between meals',
+        paragraphs: [
+          'The patient’s home screen keeps **sleep, water and calories burned** side by side. Sleep and calories come from Apple Health. Water is logged in the app, from a widget or on the watch.',
+          'Each card opens its own history, with the average and the days behind it.',
+        ],
+      },
+      {
+        type: 'scroll-gallery',
+        theme: 'dark',
+        short: true,
+        entrance: false,
+        ariaLabel: 'Health tools on the patient’s home screen',
+        items: (
+          [
+            ['app-home.png', 'Patient’s home screen with sleep, water and calories burned'],
+            ['app-water.png', 'Water over two weeks, with the daily average and the days the goal was met'],
+            ['app-sleep.png', 'A week of sleep, with the hours and the quality of each night'],
+            ['app-calories.png', 'Calories burned over two weeks, with the list of workouts'],
+          ] as const
+        ).map(([file, alt], i) => ({
+          id: `carol-health-${i + 1}`,
+          kind: 'device' as const,
+          image: `${CAROL}/${file}`,
+          imageAlt: alt,
+          label: alt,
+        })),
       },
       {
         type: 'section',
@@ -2267,7 +2312,6 @@ export const projects: Project[] = [
             ['app-lunch.png', 'Lunch in the app, with each food, its amount and a comment from Carol'],
             ['app-swap.png', 'List of foods that can replace brown rice, each with its amount'],
             ['app-goals.png', 'Month of daily goals: water, fruit, walking and sleep'],
-            ['app-product.png', 'Packaged granola with a score of 85 and a comment from Carol'],
           ] as const
         ).map(([file, alt], i) => ({
           id: `carol-app-${i + 1}`,
@@ -2289,6 +2333,36 @@ export const projects: Project[] = [
         type: 'gallery',
         layout: 'single',
         images: [{ src: `${CAROL}/dash-diaries.jpg`, alt: 'Wall of meal photos sent by patients, some with a reaction and a comment from Carol', fit: 'cover', aspect: '1.6' }],
+      },
+      {
+        type: 'section',
+        title: 'A score, a menu, a photo',
+        paragraphs: [
+          'Some questions come up when Carol is not around, so the app has a tool for each.',
+          '**Product score:** scan a barcode and the label becomes a rating from 0 to 100. When Carol has reviewed the product, her score and comment take the place of the computed one.',
+          '**Menu check:** photograph a restaurant menu and the app ranks the dishes against the meal in the plan. The menu is read on the iPhone, with Apple Intelligence.',
+          '**Photo assistant:** the phone stands on its own, an outline shows where to stand and a voice guides the four progress photos. Nothing is sent before the patient reviews them.',
+        ],
+      },
+      {
+        type: 'scroll-gallery',
+        theme: 'dark',
+        short: true,
+        entrance: false,
+        ariaLabel: 'Product score, menu check and photo assistant',
+        items: (
+          [
+            ['app-product.png', 'Packaged granola with a score of 85 and a comment from Carol'],
+            ['app-menu.png', 'Restaurant menu with its dishes ranked for lunch'],
+            ['app-photos.png', 'Outline that shows where to stand for a progress photo, with a countdown'],
+          ] as const
+        ).map(([file, alt], i) => ({
+          id: `carol-tools-${i + 1}`,
+          kind: 'device' as const,
+          image: `${CAROL}/${file}`,
+          imageAlt: alt,
+          label: alt,
+        })),
       },
       {
         type: 'section',
