@@ -1,0 +1,539 @@
+---
+/**
+ * Slideshow of places to look around in: each slide is a 360° picture (equirectangular)
+ * that the visitor drags. Plain WebGL, one shader, no library.
+ *
+ * Every view is a base path: `<view>-4k.webp` (4096 × 2048) and, for large screens,
+ * `<view>-6k.webp` (6144 × 3072), so pictures load only when their slide opens.
+ * A slide with several views fades from one to the next by itself.
+ * Without WebGL 2 the middle of the picture shows as a still image.
+ */
+interface Props {
+  slides: {
+    title: string;
+    /** What the place looks like */
+    alt: string;
+    views: string[];
+    /** Direction it opens to, in degrees to the right of the picture's middle */
+    yaw?: number;
+    /** How far up it opens, in degrees */
+    pitch?: number;
+  }[];
+  /** Accessible name for the whole slideshow */
+  alt: string;
+}
+
+const { slides, alt } = Astro.props;
+---
+
+<div class="pano" role="group" aria-roledescription="carousel" aria-label={alt} data-pano={JSON.stringify(slides)}>
+  <div class="pano__stage" tabindex="0" role="group" aria-label={slides[0].alt} data-stage>
+    <img class="pano__still" src={`${slides[0].views[0]}-4k.webp`} alt="" loading="lazy" decoding="async" draggable="false" />
+    <canvas class="pano__canvas" aria-hidden="true"></canvas>
+    <p class="pano__hint" data-hint>
+      <ion-icon name="move-outline" aria-hidden="true"></ion-icon>
+      Drag to look around
+    </p>
+    <button type="button" class="pano__arrow pano__arrow--prev" data-step="-1" aria-label="Previous arena">
+      <ion-icon name="chevron-back" aria-hidden="true"></ion-icon>
+    </button>
+    <button type="button" class="pano__arrow pano__arrow--next" data-step="1" aria-label="Next arena">
+      <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+    </button>
+  </div>
+  <div class="pano__tabs">
+    {
+      slides.map((slide, i) => (
+        <button type="button" class="pano__tab" data-slide={i} aria-current={i === 0 ? 'true' : undefined}>
+          {slide.title}
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  interface Slide {
+    title: string;
+    alt: string;
+    views: string[];
+    yaw?: number;
+    pitch?: number;
+  }
+
+  const VERTEX = `#version 300 es
+in vec2 p; out vec2 at;
+void main() { at = p; gl_Position = vec4(p, 0., 1.); }`;
+
+  const FRAGMENT = `#version 300 es
+precision highp float;
+in vec2 at; out vec4 color;
+uniform vec2 span, look; uniform float fade; uniform sampler2D a, b;
+void main() {
+  vec3 d = normalize(vec3(at * span, -1.));
+  float c = cos(look.y), s = sin(look.y);
+  d = vec3(d.x, c * d.y - s * d.z, s * d.y + c * d.z);
+  vec2 uv = vec2((atan(d.x, -d.z) + look.x) / 6.2831853 + .5, acos(clamp(d.y, -1., 1.)) / 3.14159265);
+  color = vec4(mix(texture(a, uv).rgb, texture(b, uv).rgb, fade), 1.);
+}`;
+
+  const RAD = Math.PI / 180;
+  const DRIFT = 5 * RAD; // per second: a full turn in 72 s
+  const IDLE_MS = 2500; // without being touched, before it turns on its own again
+  const SLIDE_MS = 20000;
+  const VIEW_MS = 3600;
+  const FADE_MS = 700;
+
+  function start(root: HTMLElement) {
+    const slides: Slide[] = JSON.parse(root.dataset.pano!);
+    const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+    const canvas = root.querySelector('canvas')!;
+    const still = root.querySelector('img')!;
+    const tabs = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false });
+
+    let slide = 0;
+    let view = 0;
+    let wanted = '';
+    let chosen = calm; // the visitor picked a slide or looked around: no more moving on alone
+    let idleAt = 0; // when it may turn on its own again
+    let drift = 0; // 0 to 1, so it starts and stops turning gently
+    let visible = false;
+    let slideAge = 0;
+    let viewAge = 0;
+    let yaw = (slides[0].yaw ?? 0) * RAD;
+    let pitch = (slides[0].pitch ?? 0) * RAD;
+    let spin = 0;
+    let dirty = true;
+
+    const path = (s: number, v: number) => {
+      // Slides that fade between views keep several pictures in memory: the small size is enough
+      const large =
+        gl &&
+        slides[s].views.length === 1 &&
+        gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 6144 &&
+        stage.clientWidth * devicePixelRatio > 1100;
+      return `${slides[s].views[v]}-${large ? '6k' : '4k'}.webp`;
+    };
+
+    const mark = () => {
+      tabs.forEach((tab, i) => {
+        if (i === slide) tab.setAttribute('aria-current', 'true');
+        else tab.removeAttribute('aria-current');
+      });
+      stage.setAttribute('aria-label', slides[slide].alt);
+    };
+
+    /* ---- Pictures on the GPU: the one on show, and the one fading in ---- */
+    const textures = new Map<string, WebGLTexture>();
+    let front = '';
+    let back = '';
+    let fade = 0;
+    /** A new slide opens in its own direction, once its picture arrives */
+    let turn = false;
+
+    async function show() {
+      const src = path(slide, view);
+      wanted = src;
+      if (!gl) {
+        still.src = src;
+        return;
+      }
+      if (!textures.has(src)) {
+        root.toggleAttribute('data-loading', true);
+        try {
+          const blob = await (await fetch(src)).blob();
+          const bitmap = await createImageBitmap(blob);
+          if (wanted !== src) return bitmap.close(); // another slide was picked meanwhile
+          const texture = gl.createTexture()!;
+          gl.bindTexture(gl.TEXTURE_2D, texture);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, bitmap);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+          bitmap.close();
+          textures.set(src, texture);
+        } catch {
+          return; // keep what is on show
+        } finally {
+          if (wanted === src) root.removeAttribute('data-loading');
+        }
+      }
+      if (wanted !== src || front === src) return;
+      if (turn) {
+        yaw = (slides[slide].yaw ?? 0) * RAD;
+        pitch = (slides[slide].pitch ?? 0) * RAD;
+        spin = 0;
+        turn = false;
+      }
+      back = front || src;
+      front = src;
+      fade = calm || back === src ? 1 : 0;
+      viewAge = 0;
+      dirty = true;
+      root.toggleAttribute('data-ready', true);
+      const keep = new Set([front, back, ...slides[slide].views.map((_, v) => path(slide, v))]);
+      for (const [key, texture] of textures) {
+        if (keep.has(key)) continue;
+        gl.deleteTexture(texture);
+        textures.delete(key);
+      }
+    }
+
+    function go(to: number) {
+      slide = (to + slides.length) % slides.length;
+      view = 0;
+      slideAge = 0;
+      turn = true;
+      mark();
+      void show();
+    }
+
+    const takeOver = () => {
+      chosen = true;
+      idleAt = performance.now() + IDLE_MS;
+      root.toggleAttribute('data-touched', true);
+    };
+
+    tabs.forEach((tab, i) =>
+      tab.addEventListener('click', () => {
+        chosen = true;
+        go(i);
+      }),
+    );
+    root.querySelectorAll<HTMLElement>('[data-step]').forEach((arrow) =>
+      arrow.addEventListener('click', () => {
+        chosen = true;
+        go(slide + Number(arrow.dataset.step));
+      }),
+    );
+
+    if (!gl) {
+      root.toggleAttribute('data-flat', true);
+      return;
+    }
+
+    /* ---- Shader ---- */
+    const program = gl.createProgram()!;
+    for (const [type, source] of [
+      [gl.VERTEX_SHADER, VERTEX],
+      [gl.FRAGMENT_SHADER, FRAGMENT],
+    ] as const) {
+      const shader = gl.createShader(type)!;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const corner = gl.getAttribLocation(program, 'p');
+    gl.enableVertexAttribArray(corner);
+    gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+    const at = (name: string) => gl.getUniformLocation(program, name);
+    const uniforms = { span: at('span'), look: at('look'), fade: at('fade') };
+    gl.uniform1i(at('a'), 0);
+    gl.uniform1i(at('b'), 1);
+
+    /** Half the width and half the height of the picture, 1 away from the eye */
+    const span = () => {
+      const aspect = stage.clientWidth / stage.clientHeight;
+      const half = Math.tan(((aspect > 1.2 ? 88 : 62) / 2) * RAD);
+      return [half, half / aspect];
+    };
+
+    const resize = () => {
+      const scale = Math.min(devicePixelRatio, 2);
+      canvas.width = Math.round(stage.clientWidth * scale);
+      canvas.height = Math.round(stage.clientHeight * scale);
+      dirty = true;
+    };
+    new ResizeObserver(resize).observe(stage);
+    resize();
+
+    /* ---- Looking around ---- */
+    const limit = (v: number) => Math.max(-80 * RAD, Math.min(80 * RAD, v));
+    let last: { x: number; y: number; t: number } | null = null;
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || (e.target as HTMLElement).closest('button')) return;
+      last = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+      spin = 0;
+      stage.setPointerCapture(e.pointerId);
+      root.toggleAttribute('data-dragging', true);
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!last) return;
+      // The point under the finger stays under it
+      const perPixel = (2 * span()[0]) / stage.clientWidth;
+      const swing = -(e.clientX - last.x) * perPixel;
+      yaw += swing;
+      pitch = limit(pitch + (e.clientY - last.y) * perPixel);
+      spin = swing / Math.max((e.timeStamp - last.t) / 1000, 0.008);
+      last = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+      dirty = true;
+      takeOver();
+    });
+    const drop = (e: PointerEvent) => {
+      if (!last) return;
+      if (e.timeStamp - last.t > 80) spin = 0; // held still before letting go
+      idleAt = performance.now() + IDLE_MS;
+      if (calm) spin = 0;
+      last = null;
+      root.removeAttribute('data-dragging');
+    };
+    stage.addEventListener('pointerup', drop);
+    stage.addEventListener('pointercancel', drop);
+
+    stage.addEventListener('keydown', (e) => {
+      if (e.target !== stage) return;
+      const step = 8 * RAD;
+      if (e.key === 'ArrowLeft') yaw -= step;
+      else if (e.key === 'ArrowRight') yaw += step;
+      else if (e.key === 'ArrowUp') pitch = limit(pitch + step);
+      else if (e.key === 'ArrowDown') pitch = limit(pitch - step);
+      else return;
+      e.preventDefault();
+      dirty = true;
+      takeOver();
+    });
+
+    /* ---- Frames, only while on screen ---- */
+    let before = 0;
+    function frame(now: number) {
+      if (!visible || !root.isConnected) return;
+      const dt = Math.min((now - before) / 1000, 0.1);
+      before = now;
+      requestAnimationFrame(frame);
+      if (!front) return;
+
+      const idle = !calm && !last && now >= idleAt;
+      drift += ((idle ? 1 : 0) - drift) * (1 - Math.exp(-dt * (idle ? 1.5 : 12)));
+      if (drift > 0.001) {
+        yaw += DRIFT * drift * dt;
+        dirty = true;
+      }
+      if (!last && Math.abs(spin) > 0.005) {
+        yaw += spin * dt;
+        spin *= Math.exp(-4 * dt);
+        dirty = true;
+      }
+      if (!chosen) {
+        slideAge += dt * 1000;
+        if (slideAge > SLIDE_MS) go(slide + 1);
+      }
+      if (fade < 1) {
+        fade = Math.min(1, fade + (dt * 1000) / FADE_MS);
+        dirty = true;
+      } else if (!calm && slides[slide].views.length > 1 && front === path(slide, view)) {
+        viewAge += dt * 1000;
+        if (viewAge > VIEW_MS) {
+          viewAge = 0;
+          view = (view + 1) % slides[slide].views.length;
+          void show();
+        }
+      }
+      if (!dirty) return;
+      dirty = false;
+      gl!.viewport(0, 0, canvas.width, canvas.height);
+      gl!.activeTexture(gl!.TEXTURE1);
+      gl!.bindTexture(gl!.TEXTURE_2D, textures.get(front)!);
+      gl!.activeTexture(gl!.TEXTURE0);
+      gl!.bindTexture(gl!.TEXTURE_2D, textures.get(back) ?? textures.get(front)!);
+      gl!.uniform2fv(uniforms.span, span());
+      gl!.uniform2f(uniforms.look, yaw, pitch);
+      gl!.uniform1f(uniforms.fade, fade * fade * (3 - 2 * fade));
+      gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+    }
+
+    new IntersectionObserver(
+      ([entry]) => {
+        const was = visible;
+        visible = entry.isIntersecting;
+        if (!visible || was) return;
+        if (!front) void show();
+        before = performance.now();
+        requestAnimationFrame(frame);
+      },
+      { rootMargin: '200px' },
+    ).observe(stage);
+
+    canvas.addEventListener('webglcontextlost', () => {
+      visible = false;
+      root.removeAttribute('data-ready');
+      root.toggleAttribute('data-flat', true);
+    });
+  }
+
+  function bindPanoramas() {
+    document.querySelectorAll<HTMLElement>('[data-pano]').forEach((root) => {
+      if (root.dataset.bound) return;
+      root.dataset.bound = 'true';
+      start(root);
+    });
+  }
+
+  bindPanoramas();
+  document.addEventListener('astro:page-load', bindPanoramas);
+</script>
+
+<style>
+  .pano__stage {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--color-surface);
+    cursor: grab;
+    /* Sideways looks around, up and down still scrolls the page */
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .pano__stage:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  [data-dragging] .pano__stage {
+    cursor: grabbing;
+  }
+
+  [data-flat] .pano__stage {
+    cursor: default;
+  }
+
+  .pano__still,
+  .pano__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pano__still {
+    object-fit: cover;
+  }
+
+  .pano__canvas {
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  [data-ready] .pano__canvas {
+    opacity: 1;
+  }
+
+  .pano__hint {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 99px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 14px;
+    line-height: 20px;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .pano__hint ion-icon {
+    font-size: 18px;
+  }
+
+  [data-touched] .pano__hint,
+  [data-flat] .pano__hint {
+    opacity: 0;
+  }
+
+  .pano__arrow {
+    position: absolute;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 22px;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: background-color 0.2s;
+  }
+
+  .pano__arrow:hover {
+    background: rgba(0, 0, 0, 0.85);
+  }
+
+  .pano__arrow--prev {
+    left: 12px;
+  }
+
+  .pano__arrow--next {
+    right: 12px;
+  }
+
+  .pano__arrow:focus-visible,
+  .pano__tab:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .pano__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 12px;
+  }
+
+  .pano__tab {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: var(--color-text-soft);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+
+  .pano__tab:hover {
+    color: var(--color-text);
+  }
+
+  .pano__tab[aria-current] {
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  [data-loading] .pano__tab[aria-current] {
+    opacity: 0.6;
+  }
+
+  @media (min-width: 768px) {
+    .pano__stage {
+      aspect-ratio: 2 / 1;
+      max-height: 82vh;
+      width: 100%;
+      border-radius: 12px;
+    }
+  }
+</style>

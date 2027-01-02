@@ -1,0 +1,134 @@
+---
+/**
+ * Album covers in the style of Apple's Cover Flow: the current one faces the viewer,
+ * the others stand at an angle on both sides, with a reflection below.
+ * It moves on by itself; a click on a side cover brings it to the front.
+ */
+import OptimizedImg from './OptimizedImg.astro';
+
+interface Props {
+  covers: { src: string; title: string }[];
+  /** Accessible name for the group */
+  alt: string;
+}
+
+const { covers, alt } = Astro.props;
+const start = Math.floor(covers.length / 2);
+
+/** Same placement as the client script, so the first paint is already right */
+function place(index: number, current: number) {
+  const d = index - current;
+  return `--side: ${Math.sign(d)}; --far: ${Math.abs(d)}; z-index: ${covers.length - Math.abs(d)}`;
+}
+---
+
+<div class="cover-flow" role="group" aria-label={alt} data-cover-flow data-start={start}>
+  {
+    covers.map((cover, i) => (
+      <button
+        type="button"
+        class="cover-flow__item"
+        style={place(i, start)}
+        aria-label={cover.title}
+        aria-current={i === start ? 'true' : undefined}
+      >
+        <OptimizedImg src={cover.src} alt="" widths={[200, 400, 640]} sizes="200px" loading="eager" />
+        <span class="cover-flow__reflection" aria-hidden="true">
+          <OptimizedImg src={cover.src} alt="" widths={[200, 400, 640]} sizes="200px" loading="eager" />
+        </span>
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  const STEP_MS = 2600;
+
+  function bindCoverFlows() {
+    document.querySelectorAll<HTMLElement>('[data-cover-flow]').forEach((flow) => {
+      if (flow.dataset.bound) return;
+      flow.dataset.bound = 'true';
+
+      const items = [...flow.querySelectorAll<HTMLElement>('.cover-flow__item')];
+      let current = Number(flow.dataset.start);
+      let direction = 1;
+
+      const show = (index: number) => {
+        current = index;
+        items.forEach((item, i) => {
+          const d = i - index;
+          item.style.setProperty('--side', String(Math.sign(d)));
+          item.style.setProperty('--far', String(Math.abs(d)));
+          item.style.zIndex = String(items.length - Math.abs(d));
+          if (d === 0) item.setAttribute('aria-current', 'true');
+          else item.removeAttribute('aria-current');
+        });
+      };
+
+      items.forEach((item, i) => item.addEventListener('click', () => show(i)));
+
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const timer = setInterval(() => {
+        if (!flow.isConnected) return clearInterval(timer); // left the page
+        if (document.hidden || flow.matches(':hover, :focus-within')) return;
+        // Back and forth, so it never rewinds through every cover
+        if (current + direction < 0 || current + direction >= items.length) direction *= -1;
+        show(current + direction);
+      }, STEP_MS);
+    });
+  }
+
+  bindCoverFlows();
+  document.addEventListener('astro:page-load', bindCoverFlows);
+</script>
+
+<style>
+  .cover-flow {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    perspective: 600px;
+    overflow: hidden;
+  }
+
+  .cover-flow__item {
+    /* First side cover leaves room for the front one; the rest stack closely */
+    --shift: calc(var(--side) * (38cqh + var(--far) * 17cqh));
+    position: absolute;
+    top: 13cqh;
+    left: calc(50% - 29cqh);
+    width: 58cqh;
+    height: 58cqh;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    transform: translateX(var(--shift)) translateZ(calc(min(var(--far), 1) * -70px))
+      rotateY(calc(var(--side) * -58deg));
+    transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.3, 1);
+  }
+
+  .cover-flow__item:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .cover-flow__reflection {
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform: scaleY(-1);
+    opacity: 0.35;
+    mask-image: linear-gradient(to top, #000, transparent 45%);
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cover-flow__item {
+      transition: none;
+    }
+  }
+</style>

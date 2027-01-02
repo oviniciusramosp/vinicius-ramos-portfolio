@@ -66,6 +66,14 @@ function collectBlockSrcs(
       }
       if (cell.kind === 'device-3d') push(cell.screen);
       if (cell.kind === 'marquee') push(cell.src);
+      if (cell.kind === 'layered-icon') cell.layers.forEach((src) => push(src));
+      if (cell.kind === 'cover-flow') {
+        for (const cover of cell.covers) push(cover.src);
+      }
+      if (cell.kind === 'video') {
+        push(cell.src);
+        push(cell.poster);
+      }
       if (cell.kind === 'social-fan') {
         for (const image of cell.images) push(image.src);
       }
@@ -81,6 +89,15 @@ function collectBlockSrcs(
   if (block.type === 'video') {
     push(block.src);
     push(block.poster);
+    return;
+  }
+  if (block.type === 'panoramas') {
+    for (const slide of block.slides) {
+      for (const view of slide.views) {
+        push(`${view}-4k.webp`);
+        if (slide.views.length === 1) push(`${view}-6k.webp`);
+      }
+    }
     return;
   }
   if (block.type === 'scroll-gallery') {

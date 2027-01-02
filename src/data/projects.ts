@@ -156,6 +156,32 @@ export type CaseBentoCell =
       surface?: 'dark' | 'light';
     }
   | {
+      /** visionOS app icon whose layers separate in depth on hover (LayeredIcon). */
+      kind: 'layered-icon';
+      /** Back, middle and front images, all with the same square canvas */
+      layers: [string, string, string];
+      alt: string;
+      span?: CaseBentoSpan;
+      surface?: 'dark' | 'light';
+    }
+  | {
+      /** Album covers in a Cover Flow (CoverFlow). */
+      kind: 'cover-flow';
+      covers: { src: string; title: string }[];
+      alt: string;
+      span?: CaseBentoSpan;
+      surface?: 'dark' | 'light';
+    }
+  | {
+      /** Muted video that plays in a loop. With reduced motion, only the poster shows. */
+      kind: 'video';
+      src: string;
+      poster: string;
+      alt: string;
+      span?: CaseBentoSpan;
+      surface?: 'dark' | 'light';
+    }
+  | {
       /** Strip that scrolls sideways in an endless loop. */
       kind: 'marquee';
       /** One image with every item, spaced so that its end meets its start */
@@ -264,6 +290,20 @@ export type CaseBlock =
       alt: string;
     }
   | {
+      /** Slideshow of 360° pictures the visitor drags to look around (Panorama360). */
+      type: 'panoramas';
+      alt: string;
+      slides: {
+        title: string;
+        alt: string;
+        /** Base paths in `public/`, without `-4k.webp` / `-6k.webp`; several views fade into each other. */
+        views: string[];
+        /** Direction it opens to, in degrees */
+        yaw?: number;
+        pitch?: number;
+      }[];
+    }
+  | {
       type: 'video';
       src: string;
       /** Accessible label (used as aria-label) */
@@ -317,6 +357,11 @@ export type Project = {
   cover: string;
   /** Front image layer (Framer Image) — dual-layer parallax when set */
   coverFront?: string;
+  /** The same two layers recomposed for the almost square cells of tablet and phone */
+  coverNarrow?: string;
+  coverFrontNarrow?: string;
+  /** Link preview picture, when a cutout cover layer alone would not read as one */
+  shareImage?: string;
   /**
    * When set, the cover SVG is inlined and its stroked paths draw on card hover.
    * Prefer a single combined SVG (mark + lines) so geometry stays locked.
@@ -367,6 +412,7 @@ const HP = '/projects/hp-printables';
 const VC = '/projects/vibecheck';
 const MOOVE = '/projects/moove';
 const PEPX = '/projects/pepx';
+const HEX = '/projects/hexbeat';
 
 export const projects: Project[] = [
 {
@@ -1568,7 +1614,7 @@ export const projects: Project[] = [
     size: 'wide',
     priority: 50,
     href: '/projects/moove',
-    nextSlug: 'crypto-bros',
+    nextSlug: 'hexbeat',
     sections: [
       {
         title: 'From every practice, one brand',
@@ -1894,6 +1940,239 @@ export const projects: Project[] = [
         paragraphs: [
           'The **brand book** closed the project for the teams that print, post, and open doors every day, so new pieces can keep feeling like Moove without starting from a blank file.',
         ],
+      },
+    ],
+  },
+{
+    slug: 'hexbeat',
+    title: 'HexBeat',
+    year: '2026',
+    tags: ['VISION PRO'],
+    summary:
+      'A boxing rhythm game for Apple Vision Pro. Six pads float in a hexagon in front of the player, light runs to each one on the beat, and bare hands do the punching.',
+    cover: `${HEX}/cover.png`,
+    coverFront: `${HEX}/cover-front.png`,
+    coverNarrow: `${HEX}/cover-narrow.png`,
+    coverFrontNarrow: `${HEX}/cover-front-narrow.png`,
+    shareImage: `${HEX}/share.jpg`,
+    imageFit: 'cover',
+    size: 'wide',
+    priority: 95,
+    href: '/projects/hexbeat',
+    nextSlug: 'crypto-bros',
+    sections: [
+      {
+        title: 'A boxing machine with no machine',
+        paragraphs: [
+          'The idea came from two places. One is the hexagonal music boxing machine people hang on a wall at home, with padded targets that light up to a song. The other is Beat Saber, the VR game where you slice blocks to the rhythm with a controller in each hand.',
+          "HexBeat takes the machine off the wall. On Apple Vision Pro, a neon hexagon floats within arm's reach, in the player's own room, and hand tracking reads the punches.",
+        ],
+      },
+      {
+        title: 'Light that says when to punch',
+        paragraphs: [
+          'Every note is a pulse of light that leaves the center and reaches a pad exactly on the beat. The pads never move, so the skill is in the timing, and timing weighs the most in the score.',
+          'Two rules came from boxing. Any hand can hit any pad, so a color never means left or right. And two notes never land together, because nobody throws both fists at once.',
+        ],
+      },
+      {
+        title: 'Gold is the reward',
+        paragraphs: [
+          "Chained hits raise a multiplier up to 8x. At that point the hexagon turns gold and sparks trail from the player's hands, so a good run shows without reading the score.",
+        ],
+      },
+      {
+        title: 'Arenas with secrets',
+        paragraphs: [
+          'A song can play in the living room or inside an arena. Two arenas are neon stages, a boxing ring and a city skyline. Four more are in the works, and each one nods to a fight movie.',
+          "Pier '86 is a karate final at sunset, after The Karate Kid. Soundstage films a training montage in the spirit of Rocky III, and every new multiplier drops in another painted set. Cloud Temple, a wink at Kung Fu Panda, trains a capybara. 72 Steps climbs the museum stairs from Rocky, with light rising as the streak grows.",
+          'Every arena also hides things the game never mentions. The capybara balances one more orange at every 50 hits in a row, and its stone guardians can draw a giant one in the sky. A flawless song turns the bronze boxer to gold. And in all six arenas sleeps the same black cat, which looks up when a streak reaches 50.',
+        ],
+      },
+      {
+        title: 'Your songs, five levels',
+        paragraphs: [
+          'HexBeat comes with its own songs, and players can add audio files they own. The app finds the beats and writes the punches for five levels, from Easy to Expert+.',
+          'It is also a workout. Calories count up during the song, and each session can be saved to Apple Health as boxing.',
+        ],
+      },
+      {
+        title: 'When the light was wrong',
+        paragraphs: [
+          'Playing on the headset, the timing felt too strict. My recordings showed why: 45 of 46 punches that hit nothing came just before the scoring window opened. The pad was already lit, so I was punching when the light told me to.',
+          'In the next version, a pad stays lit for exactly as long as a punch counts.',
+        ],
+      },
+      {
+        title: 'On the App Store, with gloves on the way',
+        paragraphs: [
+          'HexBeat launched on the App Store for Apple Vision Pro in October 2026, free to download.',
+          "Version 1.1 is in testing. It adds 3D boxing gloves that follow the player's fingers and come in 14 pairs, unlocked by finishing songs.",
+        ],
+      },
+    ],
+    blocks: [
+      {
+        type: 'bento',
+        cells: [
+          { kind: 'image', src: `${HEX}/player-room.jpg`, alt: 'Illustration of a woman wearing a headset and punching a floating neon hexagon in a living room', span: '2x2', fit: 'cover', objectPosition: 'center top' },
+          {
+            kind: 'layered-icon',
+            layers: [`${HEX}/icon-back.png`, `${HEX}/icon-middle.png`, `${HEX}/icon-front.png`],
+            alt: 'HexBeat app icon: a neon hexagon with a light reaching one of its corners',
+            span: '1x1',
+          },
+          {
+            kind: 'cover-flow',
+            alt: 'Covers of the songs in the game',
+            span: '1x1',
+            covers: (
+              [
+                ['concrete-crown', 'Concrete Crown'],
+                ['apex-maneuver', 'Apex Maneuver'],
+                ['red-lights-in-our-eyes', 'Red Lights in Our Eyes'],
+                ['chin-down-ready', 'Chin Down Ready'],
+                ['cycle-complete', 'Cycle Complete'],
+                ['knockout-threshold', 'Knockout Threshold'],
+                ['tracing-the-walls', 'Tracing the Walls'],
+                ['twelve-ounces', 'Twelve Ounces'],
+                ['nickel-and-sweat', 'Nickel and Sweat'],
+                ['blood-soaked-throne', 'Blood Soaked Throne'],
+              ] as const
+            ).map(([file, title]) => ({ src: `${HEX}/song-${file}.jpg`, title })),
+          },
+          {
+            kind: 'video',
+            src: `${HEX}/gameplay-room.mp4`,
+            poster: `${HEX}/gameplay-room-poster.jpg`,
+            alt: 'HexBeat gameplay in a living room: the neon hexagon turns gold at the 8x multiplier',
+            span: '2x2',
+          },
+          { kind: 'marquee', src: `${HEX}/gloves.png`, alt: 'The 14 boxing gloves in the game, from pink leather to gold', span: '2x1' },
+        ],
+      },
+      {
+        type: 'section',
+        title: 'A boxing machine with no machine',
+        paragraphs: [
+          'The idea came from two places. One is the hexagonal music boxing machine people hang on a wall at home, with padded targets that light up to a song. The other is **Beat Saber**, the VR game where you slice blocks to the rhythm with a controller in each hand.',
+          "**HexBeat** takes the machine off the wall. On Apple Vision Pro, a neon hexagon floats within arm's reach, in the player's own room, and **hand tracking** reads the punches.",
+        ],
+      },
+      {
+        type: 'gallery',
+        layout: 'pair',
+        images: [
+          { src: `${HEX}/boxing-machine.jpg`, alt: 'Illustration of a black music boxing machine on a living room wall, with six hexagonal pads, one of them lit', fit: 'cover', aspect: '1.5' },
+          { src: `${HEX}/play-neon.jpg`, alt: 'HexBeat in a living room, with a neon hexagon and six round pads', fit: 'cover', aspect: '1.5' },
+        ],
+      },
+      {
+        type: 'section',
+        title: 'Light that says when to punch',
+        paragraphs: [
+          'Every note is a pulse of light that leaves the center and reaches a pad **exactly on the beat**. The pads never move, so the skill is in the timing, and timing weighs the most in the score.',
+          'Two rules came from boxing. **Any hand can hit any pad**, so a color never means left or right. And two notes never land together, because nobody throws both fists at once.',
+        ],
+      },
+      {
+        type: 'video',
+        src: `${HEX}/gameplay.mp4`,
+        poster: `${HEX}/gameplay-poster.jpg`,
+        alt: 'HexBeat gameplay in the ring arena: lights reach the pads on the beat and the hexagon turns gold at 8x',
+        aspect: '1.6',
+        controls: true,
+      },
+      {
+        type: 'section',
+        title: 'Gold is the reward',
+        paragraphs: [
+          "Chained hits raise a multiplier up to **8x**. At that point the hexagon turns gold and sparks trail from the player's hands, so a good run shows without reading the score.",
+        ],
+      },
+      {
+        type: 'section',
+        title: 'Arenas with secrets',
+        paragraphs: [
+          'A song can play in the living room or inside an arena. Two arenas are neon stages, a boxing ring and a city skyline. Four more are in the works, and each one nods to a fight movie.',
+          "**Pier '86** is a karate final at sunset, after The Karate Kid. **Soundstage** films a training montage in the spirit of Rocky III, and every new multiplier drops in another painted set. **Cloud Temple**, a wink at Kung Fu Panda, trains a capybara. **72 Steps** climbs the museum stairs from Rocky, with light rising as the streak grows.",
+        ],
+      },
+      {
+        type: 'panoramas',
+        alt: 'The six HexBeat arenas in 360°',
+        slides: [
+          { title: "Pier '86", alt: "Pier '86: a wooden pier at sunset with a neon sign, a Ferris wheel, an arcade machine and a judges' table", views: [`${HEX}/360/pier`], yaw: 10, pitch: 8 },
+          {
+            title: 'Soundstage',
+            alt: 'Soundstage: a film studio whose painted set changes from a gym to a beach, a snowy mountain and a boxing ring',
+            views: [`${HEX}/360/soundstage-gym`, `${HEX}/360/soundstage-beach`, `${HEX}/360/soundstage-mountain`, `${HEX}/360/soundstage-final`],
+          },
+          { title: 'Cloud Temple', alt: 'Cloud Temple: a stone courtyard above the clouds with a red gate, animal statues, a gong and a capybara', views: [`${HEX}/360/temple`] },
+          { title: '72 Steps', alt: '72 Steps: the top of a long staircase over a city at dawn, with a museum and a bronze boxer behind', views: [`${HEX}/360/steps`] },
+          { title: 'Ring', alt: 'Ring: a boxing ring with neon ropes, surrounded by a crowd in the dark', views: [`${HEX}/360/ring`] },
+          { title: 'Skyline', alt: 'Skyline: a floor of hexagonal tiles and neon arches, with a blurred city all around', views: [`${HEX}/360/skyline`] },
+        ],
+      },
+      {
+        type: 'section',
+        paragraphs: [
+          'Every arena also hides things the game never mentions. The capybara balances one more orange at every 50 hits in a row, and its stone guardians can draw a giant one in the sky. A flawless song turns the bronze boxer to gold. And in all six arenas sleeps **the same black cat**, which looks up when a streak reaches 50.',
+        ],
+      },
+      {
+        type: 'bento',
+        cells: [
+          { kind: 'image', src: `${HEX}/secret-capybara.jpg`, alt: 'A capybara in a karate uniform with a golden belt and four oranges stacked on its head', span: '1x1', fit: 'cover' },
+          { kind: 'image', src: `${HEX}/secret-constellation.jpg`, alt: 'A constellation in the shape of a capybara above the temple gate', span: '1x1', fit: 'cover' },
+          { kind: 'image', src: `${HEX}/secret-boxer.jpg`, alt: 'A golden statue of a boxer with both arms raised in front of a museum', span: '1x1', fit: 'cover' },
+          { kind: 'image', src: `${HEX}/secret-cat.jpg`, alt: 'A black cat with yellow eyes and a pale hexagon on its fur', span: '1x1', fit: 'cover' },
+        ],
+      },
+      {
+        type: 'section',
+        title: 'Your songs, five levels',
+        paragraphs: [
+          'HexBeat comes with its own songs, and players can add **audio files they own**. The app finds the beats and writes the punches for five levels, from Easy to Expert+.',
+          'It is also a workout. Calories count up during the song, and each session can be saved to **Apple Health** as boxing.',
+        ],
+      },
+      {
+        type: 'gallery',
+        layout: 'pair',
+        images: [
+          { src: `${HEX}/songs.jpg`, alt: 'HexBeat song list with the Originals and a Play button', fit: 'cover', aspect: '1.585' },
+          { src: `${HEX}/results.jpg`, alt: 'HexBeat results screen with rank, score, timing, power and accuracy on each pad', fit: 'cover', aspect: '1.585' },
+        ],
+      },
+      {
+        type: 'section',
+        title: 'When the light was wrong',
+        paragraphs: [
+          'Playing on the headset, the timing felt too strict. My recordings showed why: **45 of 46** punches that hit nothing came just before the scoring window opened. The pad was already lit, so I was punching when the light told me to.',
+          'In the next version, a pad stays lit for **exactly as long as a punch counts**.',
+        ],
+      },
+      {
+        type: 'gallery',
+        layout: 'single',
+        images: [
+          { src: `${HEX}/gloves-tab.jpg`, alt: 'HexBeat gloves screen, with a pink 3D glove and the pairs to unlock', fit: 'cover', aspect: '1.585' },
+        ],
+      },
+      {
+        type: 'section',
+        title: 'On the App Store, with gloves on the way',
+        paragraphs: [
+          'HexBeat launched on the App Store for **Apple Vision Pro** in **October 2026**, free to download.',
+          "Version 1.1 is in testing. It adds 3D boxing gloves that follow the player's fingers and come in **14 pairs**, unlocked by finishing songs.",
+        ],
+        cta: {
+          label: 'App Store',
+          eyebrow: 'Download on the',
+          href: 'https://apps.apple.com/us/app/hexbeat-boxing-rhythm/id6827372551',
+          icon: 'apple',
+        },
       },
     ],
   },

@@ -12,6 +12,9 @@ import Device3D from '../../components/Device3D.astro';
 import WeightChart from '../../components/WeightChart.astro';
 import PriceChart from '../../components/PriceChart.astro';
 import BodyMap from '../../components/BodyMap.astro';
+import CoverFlow from '../../components/CoverFlow.astro';
+import LayeredIcon from '../../components/LayeredIcon.astro';
+import Panorama360 from '../../components/Panorama360.astro';
 import NextProject from '../../components/NextProject.astro';
 import OptimizedImg from '../../components/OptimizedImg.astro';
 import {
@@ -48,7 +51,7 @@ const { project } = Astro.props;
 const next = project.nextSlug ? getProject(project.nextSlug) : undefined;
 const useBlocks = Boolean(project.blocks && project.blocks.length > 0);
 /** Prefer front cover layer for share cards; fall back to back cover */
-const ogSource = project.coverFront ?? project.cover;
+const ogSource = project.shareImage ?? project.coverFront ?? project.cover;
 const ogImage =
   (await optimizedUrl(ogSource, { width: 1200, quality: 80, format: 'jpg' })) ?? ogSource;
 
@@ -120,6 +123,7 @@ function cellClass(cell: CaseBentoCell) {
   if (cell.kind === 'social-fan') parts.push('case-bento__cell--social-fan');
   if (cell.kind === 'device-3d') parts.push('case-bento__cell--device-3d');
   if (cell.kind === 'icon-set') parts.push('case-bento__cell--icon-set');
+  if (cell.kind === 'layered-icon') parts.push('case-bento__cell--layered-icon');
   if (cell.kind === 'marquee') parts.push('case-bento__cell--marquee');
   if (cell.surface === 'light') parts.push('case-bento__cell--light');
   if (cell.surface === 'brand') parts.push('case-bento__cell--brand');
@@ -194,6 +198,7 @@ const jsonLd = jsonLdGraph([
                     columns === 3 && 'case-bento--cols-3',
                     columns === 5 && 'case-bento--cols-5',
                     layout === 'split-3-2' && 'case-bento--split-3-2',
+                    columns === 4 && !layout && block.cells.every((cell) => !cell.span || cell.span === '1x1') && 'case-bento--row',
                   ]}
                 >
                   {block.cells.map((cell) =>
@@ -255,6 +260,28 @@ const jsonLd = jsonLdGraph([
                     ) : cell.kind === 'body-map' ? (
                       <div class={cellClass(cell)}>
                         <BodyMap alt={cell.alt} />
+                      </div>
+                    ) : cell.kind === 'layered-icon' ? (
+                      <div class={cellClass(cell)}>
+                        <LayeredIcon layers={cell.layers} alt={cell.alt} />
+                      </div>
+                    ) : cell.kind === 'cover-flow' ? (
+                      <div class={cellClass(cell)}>
+                        <CoverFlow covers={cell.covers} alt={cell.alt} />
+                      </div>
+                    ) : cell.kind === 'video' ? (
+                      <div class={cellClass(cell)}>
+                        <video
+                          class="case-bento__video"
+                          src={cell.src}
+                          poster={cell.poster}
+                          aria-label={cell.alt}
+                          autoplay
+                          muted
+                          loop
+                          playsinline
+                          preload="auto"
+                        />
                       </div>
                     ) : cell.kind === 'marquee' ? (
                       <div class={cellClass(cell)}>
@@ -543,6 +570,14 @@ const jsonLd = jsonLdGraph([
             );
           }
 
+          if (block.type === 'panoramas') {
+            return (
+              <div class="case__media case__media--bento">
+                <Panorama360 slides={block.slides} alt={block.alt} />
+              </div>
+            );
+          }
+
           if (block.type === 'price-chart') {
             return (
               <div class="case__media case__media--video case__media--video-copy">
@@ -694,7 +729,15 @@ const jsonLd = jsonLdGraph([
    * leave muted loops black until play() is called explicitly.
    */
   function kickCaseVideos() {
-    document.querySelectorAll<HTMLVideoElement>('.case-video video').forEach((video) => {
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll<HTMLVideoElement>('.case-video video, .case-bento__video').forEach((video) => {
+      // Mosaic videos have no pause button: with reduced motion, keep the poster
+      if (reduceMotion && video.matches('.case-bento__video')) {
+        video.autoplay = false;
+        video.load();
+        return;
+      }
+
       // Autoplay policies require muted + playsInline
       video.muted = true;
       video.defaultMuted = true;
@@ -908,6 +951,11 @@ const jsonLd = jsonLdGraph([
     grid-auto-flow: dense;
     gap: 8px;
     width: 100%;
+  }
+
+  /* Only 1×1 cells: as many rows as they need, no space kept for the hero's three */
+  .case-bento.case-bento--row {
+    grid-template-rows: none;
   }
 
   /*
@@ -1716,6 +1764,18 @@ const jsonLd = jsonLdGraph([
     .case-bento__cell--spin img {
       animation: none;
     }
+  }
+
+  .case-bento__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Room for the layers to come forward without touching the card edge */
+  .case-bento__cell--layered-icon {
+    padding: 24px;
   }
 
   /* Endless strip: the track moves by exactly one of its copies */

@@ -15,6 +15,8 @@ const TagEl = isLink ? 'a' : 'div';
 const attrs = isLink ? { href: project.href } : {};
 const fit = project.imageFit ?? 'cover';
 const hasFront = Boolean(project.coverFront);
+/* Cutouts on a wide card are mostly empty canvas and get scaled up, so they need more pixels */
+const imgPreset = project.size === 'wide' && hasFront ? 'hero' : 'card';
 const animateCoverLines = project.coverAnimate === 'draw-lines';
 const animateFrontLines =
   project.coverFrontAnimate === 'draw-lines' && Boolean(project.coverFront);
@@ -55,6 +57,7 @@ const tagList = [
       `project-card--fit-${fit}`,
       `project-card--slug-${project.slug}`,
       hasFront && 'has-dual-image',
+      project.coverNarrow && 'has-narrow',
       project.soon && 'is-soon',
     ]}
     data-magnetic-visual
@@ -79,13 +82,26 @@ const tagList = [
               class="project-card__image"
               src={project.cover}
               alt=""
-              preset="card"
+              preset={imgPreset}
               loading="lazy"
               decoding="async"
               objectFit={fit}
               objectPosition={
                 project.slug === 'booking' ? 'center bottom' : 'center'
               }
+            />
+          )
+        }
+        {
+          project.coverNarrow && (
+            <OptimizedImg
+              class="project-card__image project-card__image--narrow"
+              src={project.coverNarrow}
+              alt=""
+              preset="card"
+              loading="lazy"
+              decoding="async"
+              objectFit={fit}
             />
           )
         }
@@ -109,13 +125,26 @@ const tagList = [
                   class="project-card__image"
                   src={project.coverFront}
                   alt=""
-                  preset="card"
+                  preset={imgPreset}
                   loading="lazy"
                   decoding="async"
                   objectFit={fit}
                   objectPosition={
                     project.slug === 'booking' ? 'center bottom' : 'center'
                   }
+                />
+              )
+            }
+            {
+              project.coverFrontNarrow && (
+                <OptimizedImg
+                  class="project-card__image project-card__image--narrow"
+                  src={project.coverFrontNarrow}
+                  alt=""
+                  preset="card"
+                  loading="lazy"
+                  decoding="async"
+                  objectFit={fit}
                 />
               )
             }
@@ -394,6 +423,21 @@ const tagList = [
       --img-scale: 1;
       --img-scale-hover-back: 1.03;
       --img-scale-hover-mid: 1.02;
+    }
+  }
+
+  /* Cards with a recomposed narrow version: only one of the two loads and shows */
+  .project-card.has-narrow :global(.project-card__image--narrow) {
+    display: none;
+  }
+
+  @media (max-width: 1100px) {
+    .project-card.has-narrow :global(.project-card__image:not(.project-card__image--narrow)) {
+      display: none;
+    }
+
+    .project-card.has-narrow :global(.project-card__image--narrow) {
+      display: block;
     }
   }
 
