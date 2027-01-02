@@ -78,8 +78,9 @@ void main() {
 }`;
 
   const RAD = Math.PI / 180;
-  const DRIFT = 2.5 * RAD; // per second
-  const SLIDE_MS = 12000;
+  const DRIFT = 5 * RAD; // per second: a full turn in 72 s
+  const IDLE_MS = 2500; // without being touched, before it turns on its own again
+  const SLIDE_MS = 20000;
   const VIEW_MS = 3600;
   const FADE_MS = 700;
 
@@ -95,7 +96,9 @@ void main() {
     let slide = 0;
     let view = 0;
     let wanted = '';
-    let touched = calm; // the visitor took over: no more drifting or moving on
+    let chosen = calm; // the visitor picked a slide or looked around: no more moving on alone
+    let idleAt = 0; // when it may turn on its own again
+    let drift = 0; // 0 to 1, so it starts and stops turning gently
     let visible = false;
     let slideAge = 0;
     let viewAge = 0;
@@ -188,19 +191,20 @@ void main() {
     }
 
     const takeOver = () => {
-      touched = true;
+      chosen = true;
+      idleAt = performance.now() + IDLE_MS;
       root.toggleAttribute('data-touched', true);
     };
 
     tabs.forEach((tab, i) =>
       tab.addEventListener('click', () => {
-        touched = true;
+        chosen = true;
         go(i);
       }),
     );
     root.querySelectorAll<HTMLElement>('[data-step]').forEach((arrow) =>
       arrow.addEventListener('click', () => {
-        touched = true;
+        chosen = true;
         go(slide + Number(arrow.dataset.step));
       }),
     );
@@ -273,7 +277,9 @@ void main() {
       takeOver();
     });
     const drop = (e: PointerEvent) => {
-      if (last && e.timeStamp - last.t > 80) spin = 0; // held still before letting go
+      if (!last) return;
+      if (e.timeStamp - last.t > 80) spin = 0; // held still before letting go
+      idleAt = performance.now() + IDLE_MS;
       if (calm) spin = 0;
       last = null;
       root.removeAttribute('data-dragging');
@@ -303,15 +309,20 @@ void main() {
       requestAnimationFrame(frame);
       if (!front) return;
 
-      if (!touched) {
-        yaw += DRIFT * dt;
+      const idle = !calm && !last && now >= idleAt;
+      drift += ((idle ? 1 : 0) - drift) * (1 - Math.exp(-dt * (idle ? 1.5 : 12)));
+      if (drift > 0.001) {
+        yaw += DRIFT * drift * dt;
         dirty = true;
-        slideAge += dt * 1000;
-        if (slideAge > SLIDE_MS + (slides[slide].views.length - 1) * 1500) go(slide + 1);
-      } else if (!last && Math.abs(spin) > 0.005) {
+      }
+      if (!last && Math.abs(spin) > 0.005) {
         yaw += spin * dt;
         spin *= Math.exp(-4 * dt);
         dirty = true;
+      }
+      if (!chosen) {
+        slideAge += dt * 1000;
+        if (slideAge > SLIDE_MS) go(slide + 1);
       }
       if (fade < 1) {
         fade = Math.min(1, fade + (dt * 1000) / FADE_MS);
