@@ -24,7 +24,7 @@ A máquina de boxe saiu da parede e virou luz: o que o jogador vê precisa dizer
 
 | Arquivo | Origem |
 |---|---|
-| `boxing-machine.jpg` | ilustração gerada por IA para este case (aparelho genérico, sem marca) |
+| `boxing-machine.jpg` | ilustração gerada por IA para este case (aparelho sem marca, desenhado a partir de um modelo real à venda) |
 | `player-room.jpg`, `cover.jpg` | ilustrações geradas por IA, da divulgação do app |
 | `play-*.jpg`, `songs.jpg`, `results.jpg` | capturas do app no simulador, com dados de exemplo |
 | `icon-back/middle/front.png` | as três camadas do ícone do app; no hover elas se separam, como no visionOS (`LayeredIcon.astro`) |

@@ -2054,7 +2054,7 @@ export const projects: Project[] = [
         type: 'gallery',
         layout: 'pair',
         images: [
-          { src: `${HEX}/boxing-machine.jpg`, alt: 'Illustration of a black hexagonal boxing machine with six round pads on a living room wall', fit: 'cover', aspect: '1.5' },
+          { src: `${HEX}/boxing-machine.jpg`, alt: 'Illustration of a black music boxing machine on a living room wall, with six hexagonal pads, one of them lit', fit: 'cover', aspect: '1.5' },
           { src: `${HEX}/play-neon.jpg`, alt: 'HexBeat in a living room, with a neon hexagon and six round pads', fit: 'cover', aspect: '1.5' },
         ],
       },
