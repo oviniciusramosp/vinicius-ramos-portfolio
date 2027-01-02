@@ -15,6 +15,8 @@ const TagEl = isLink ? 'a' : 'div';
 const attrs = isLink ? { href: project.href } : {};
 const fit = project.imageFit ?? 'cover';
 const hasFront = Boolean(project.coverFront);
+/* Cutouts on a wide card are mostly empty canvas and get scaled up, so they need more pixels */
+const imgPreset = project.size === 'wide' && hasFront ? 'hero' : 'card';
 const animateCoverLines = project.coverAnimate === 'draw-lines';
 const animateFrontLines =
   project.coverFrontAnimate === 'draw-lines' && Boolean(project.coverFront);
@@ -79,7 +81,7 @@ const tagList = [
               class="project-card__image"
               src={project.cover}
               alt=""
-              preset="card"
+              preset={imgPreset}
               loading="lazy"
               decoding="async"
               objectFit={fit}
@@ -109,7 +111,7 @@ const tagList = [
                   class="project-card__image"
                   src={project.coverFront}
                   alt=""
-                  preset="card"
+                  preset={imgPreset}
                   loading="lazy"
                   decoding="async"
                   objectFit={fit}
@@ -394,6 +396,15 @@ const tagList = [
       --img-scale: 1;
       --img-scale-hover-back: 1.03;
       --img-scale-hover-mid: 1.02;
+    }
+  }
+
+  /* HexBeat: whole object on narrow cells, closer and cut by the edges on the wide one */
+  @media (min-width: 1101px) {
+    .project-card--slug-hexbeat.has-dual-image {
+      --img-scale: 1.5;
+      --img-scale-hover-back: 1.56;
+      --img-scale-hover-mid: 1.55;
     }
   }
 

@@ -357,6 +357,8 @@ export type Project = {
   cover: string;
   /** Front image layer (Framer Image) — dual-layer parallax when set */
   coverFront?: string;
+  /** Link preview picture, when a cutout cover layer alone would not read as one */
+  shareImage?: string;
   /**
    * When set, the cover SVG is inlined and its stroked paths draw on card hover.
    * Prefer a single combined SVG (mark + lines) so geometry stays locked.
@@ -1945,7 +1947,9 @@ export const projects: Project[] = [
     tags: ['VISION PRO'],
     summary:
       'A boxing rhythm game for Apple Vision Pro. Six pads float in a hexagon in front of the player, light runs to each one on the beat, and bare hands do the punching.',
-    cover: `${HEX}/cover.jpg`,
+    cover: `${HEX}/cover.png`,
+    coverFront: `${HEX}/cover-front.png`,
+    shareImage: `${HEX}/share.jpg`,
     imageFit: 'cover',
     size: 'wide',
     priority: 95,

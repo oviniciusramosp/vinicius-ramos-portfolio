@@ -51,7 +51,7 @@ const { project } = Astro.props;
 const next = project.nextSlug ? getProject(project.nextSlug) : undefined;
 const useBlocks = Boolean(project.blocks && project.blocks.length > 0);
 /** Prefer front cover layer for share cards; fall back to back cover */
-const ogSource = project.coverFront ?? project.cover;
+const ogSource = project.shareImage ?? project.coverFront ?? project.cover;
 const ogImage =
   (await optimizedUrl(ogSource, { width: 1200, quality: 80, format: 'jpg' })) ?? ogSource;
 

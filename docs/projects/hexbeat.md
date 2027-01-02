@@ -25,7 +25,8 @@ A máquina de boxe saiu da parede e virou luz: o que o jogador vê precisa dizer
 | Arquivo | Origem |
 |---|---|
 | `boxing-machine.jpg` | ilustração gerada por IA para este case (aparelho sem marca, desenhado a partir de um modelo real à venda) |
-| `player-room.jpg`, `cover.jpg` | ilustrações geradas por IA, da divulgação do app |
+| `player-room.jpg`, `share.jpg` (prévia do link) | ilustrações geradas por IA, da divulgação do app |
+| `cover.png`, `cover-front.png` | card da home em duas camadas com fundo transparente: hexágono do jogo e luva Neon, gerados por IA a partir de capturas do app |
 | `play-*.jpg`, `songs.jpg`, `results.jpg` | capturas do app no simulador, com dados de exemplo |
 | `icon-back/middle/front.png` | as três camadas do ícone do app; no hover elas se separam, como no visionOS (`LayeredIcon.astro`) |
 | `song-*.jpg` | capas das músicas do app, no Cover Flow (`CoverFlow.astro`) |
