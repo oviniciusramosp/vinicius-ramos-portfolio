@@ -559,7 +559,7 @@ const jsonLd = jsonLdGraph([
             return (
               <div class="case__media case-clips">
                 {block.clips.map((clip) => (
-                  <figure class="case-clip" data-case-video-block>
+                  <figure class:list={["case-clip", clip.wide && "case-clip--wide"]} data-case-video-block>
                     <div class="case-video">
                       <video
                         src={clip.src}
@@ -1920,6 +1920,10 @@ const jsonLd = jsonLdGraph([
     aspect-ratio: 1;
   }
 
+  .case-clip--wide .case-video {
+    aspect-ratio: 2;
+  }
+
   .case-clip__bar {
     display: flex;
     align-items: center;
@@ -1937,6 +1941,26 @@ const jsonLd = jsonLdGraph([
   @media (min-width: 810px) {
     .case-clips {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* Same height as the square beside it: the gap makes two columns a bit wider than 2:1 */
+    .case-clip--wide {
+      grid-column: span 2;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .case-clip--wide .case-video {
+      flex: 1;
+      min-height: 0;
+      aspect-ratio: auto;
+      position: relative;
+    }
+
+    .case-clip--wide video {
+      position: absolute;
+      inset: 0;
+      object-fit: cover;
     }
   }
 

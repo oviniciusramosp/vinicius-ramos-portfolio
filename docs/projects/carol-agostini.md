@@ -32,7 +32,7 @@ Todas vêm dos produtos reais com pacientes inventados. Nunca usar uma tela com 
 | `dash-*.jpg` | dashboard rodando localmente com um banco de teste |
 | `cover.jpg` | montagem do editor de dietas com a tela do app |
 
-As microinterações ficam em `public/projects/carol-agostini/`: `goal-done`, `day-done` e `product-score`, cada uma com `.mp4` (880 × 880, sem som, em loop) e `-poster.jpg`. Foram gravadas no app de verdade, no simulador. O pôster é o que aparece para quem usa "reduzir movimento".
+As microinterações ficam em `public/projects/carol-agostini/`: `goals-done` (1320 × 660, três metas marcadas uma de cada vez, a última com a onda) e `product-score` (880 × 880), cada uma com `.mp4` (sem som, em loop) e `-poster.jpg`. Foram gravadas no app de verdade, no simulador. O pôster é o que aparece para quem usa "reduzir movimento".
 
 O relógio do Apple Watch foi acertado para 12:10 na imagem, para combinar com a próxima refeição.
 

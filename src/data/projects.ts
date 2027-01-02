@@ -286,11 +286,11 @@ export type CaseBlock =
     }
   | {
       /**
-       * Row of short square loops (micro-interactions), each with a caption and a
-       * pause control. Stacked on mobile. With reduced motion they stay on the poster.
+       * Row of short loops (micro-interactions), each with a caption and a pause
+       * control. Square, or 2:1 over two columns when `wide`. Stacked on mobile. With reduced motion they stay on the poster.
        */
       type: 'clips';
-      clips: { src: string; poster: string; alt: string; caption: string }[];
+      clips: { src: string; poster: string; alt: string; caption: string; wide?: boolean }[];
     }
   | {
       /**
@@ -2397,8 +2397,7 @@ export const projects: Project[] = [
       {
         type: 'clips',
         clips: [
-          { src: `${CAROL}/goal-done.mp4`, poster: `${CAROL}/goal-done-poster.jpg`, alt: 'A tap checks the fruit goal and a burst of dots leaves the check', caption: 'One goal done' },
-          { src: `${CAROL}/day-done.mp4`, poster: `${CAROL}/day-done-poster.jpg`, alt: 'The last goal of the day is checked and a wave of dots crosses the four goals', caption: 'The whole day done' },
+          { src: `${CAROL}/goals-done.mp4`, poster: `${CAROL}/goals-done-poster.jpg`, alt: 'Three goals of the day are checked one at a time; each releases a burst of dots and the last one sends a wave across the row', caption: 'One goal at a time, then the whole day', wide: true },
           { src: `${CAROL}/product-score.mp4`, poster: `${CAROL}/product-score-poster.jpg`, alt: 'The score of a granola climbs from 0 to 85, from red to green, and ends with a burst', caption: 'A product score climbing' },
         ],
       },
