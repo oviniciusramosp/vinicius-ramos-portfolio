@@ -30,7 +30,7 @@ Todas vêm dos produtos reais com pacientes inventados. Nunca usar uma tela com 
 | `widgets.png` | os widgets do iPhone, desenhados pelo código deles com dados inventados |
 | `watch-screens.png` | as três telas do app do Apple Watch, na moldura oficial do Series 11 (titânio natural, pulseira cinza), sem corte nem recolorização |
 | `dash-*.jpg` | dashboard rodando localmente com um banco de teste |
-| `cover.png` | card da home, camada de trás: iPhone prata em 3D com a tela de nota do produto, fundo transparente |
+| `cover.png` | card da home, camada de trás: iPhone prata em 3D, em pé, com a tela inicial do app, fundo transparente |
 | `cover-front.png` | card da home, camada da frente: Apple Watch Series 11 na moldura oficial da Apple (sem corte, inclinação ou recolorização), com a tela de água, fundo transparente (horário trocado para 09:41, como no iPhone) |
 | `share.jpg` | as duas camadas juntas sobre o grafite, para a prévia do link |
 
