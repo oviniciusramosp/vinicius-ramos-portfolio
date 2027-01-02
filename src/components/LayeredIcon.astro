@@ -2,7 +2,7 @@
 /**
  * visionOS app icon: back, middle and front layers that separate in depth on hover,
  * the way the system shows an icon the person is looking at.
- * The pointer position tilts the icon and shifts the layers.
+ * The icon leans toward the pointer anywhere over its card, and eases back when it leaves.
  */
 import OptimizedImg from './OptimizedImg.astro';
 
@@ -18,33 +18,76 @@ const { layers, alt } = Astro.props;
 <div class="layered-icon" role="img" aria-label={alt} data-layered-icon>
   <div class="layered-icon__body">
     {
-      layers.map((src) => (
-        <div class="layered-icon__layer">
-          <OptimizedImg src={src} alt="" preset="icon" loading="eager" objectFit="contain" />
-        </div>
+      layers.map((src, i) => (
+        <>
+          <div class="layered-icon__layer" style={`--near: ${i}`}>
+            <OptimizedImg src={src} alt="" preset="icon" loading="eager" objectFit="contain" />
+          </div>
+          {i === 0 && <div class="layered-icon__shine" />}
+        </>
       ))
     }
-    <div class="layered-icon__shine"></div>
   </div>
 </div>
 
 <script>
+  /* Same spring as the cards on the homepage (card-parallax.ts) */
+  const STIFFNESS = 300;
+  const DAMPING = 30;
+
+  function start(icon: HTMLElement) {
+    /* The card never moves, so the tilt cannot pull the icon out from under the pointer */
+    const card = icon.parentElement!;
+    /* Each goes from `at` to `to`: pointer position (-1 to 1 from the center) and how open the layers are */
+    const springs = {
+      '--x': { at: 0, to: 0, speed: 0 },
+      '--y': { at: 0, to: 0, speed: 0 },
+      '--open': { at: 0, to: 0, speed: 0 },
+    };
+    let before = 0;
+    let running = false;
+
+    const frame = (now: number) => {
+      const dt = Math.min((now - before) / 1000, 1 / 30);
+      before = now;
+      let moving = false;
+      for (const [name, s] of Object.entries(springs)) {
+        s.speed += (STIFFNESS * (s.to - s.at) - DAMPING * s.speed) * dt;
+        s.at += s.speed * dt;
+        if (Math.abs(s.to - s.at) < 0.001 && Math.abs(s.speed) < 0.01) {
+          s.at = s.to;
+          s.speed = 0;
+        } else moving = true;
+        icon.style.setProperty(name, s.at.toFixed(4));
+      }
+      running = moving;
+      if (moving) requestAnimationFrame(frame);
+    };
+
+    const aim = (x: number, y: number, open: number) => {
+      springs['--x'].to = x;
+      springs['--y'].to = y;
+      springs['--open'].to = open;
+      if (running) return;
+      running = true;
+      before = performance.now();
+      requestAnimationFrame(frame);
+    };
+
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const box = card.getBoundingClientRect();
+      aim(((e.clientX - box.left) / box.width) * 2 - 1, ((e.clientY - box.top) / box.height) * 2 - 1, 1);
+    });
+    card.addEventListener('pointerleave', () => aim(0, 0, 0));
+  }
+
   function bindLayeredIcons() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     document.querySelectorAll<HTMLElement>('[data-layered-icon]').forEach((icon) => {
       if (icon.dataset.bound) return;
       icon.dataset.bound = 'true';
-
-      icon.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'touch') return;
-        const box = icon.getBoundingClientRect();
-        /* -1 to 1 from the center; the box itself never moves, so there is no feedback loop */
-        icon.style.setProperty('--x', String(((e.clientX - box.left) / box.width) * 2 - 1));
-        icon.style.setProperty('--y', String(((e.clientY - box.top) / box.height) * 2 - 1));
-      });
-      icon.addEventListener('pointerleave', () => {
-        icon.style.removeProperty('--x');
-        icon.style.removeProperty('--y');
-      });
+      start(icon);
     });
   }
 
@@ -56,26 +99,36 @@ const { layers, alt } = Astro.props;
   .layered-icon {
     --x: 0;
     --y: 0;
+    --open: 0;
     position: relative;
     z-index: 1;
     height: 100%;
     max-width: 100%;
     aspect-ratio: 1;
-    border-radius: 50%;
     perspective: 700px;
+    pointer-events: none;
   }
 
+  /* No transitions here: the script sets every frame, and a transition would trail behind the pointer */
   .layered-icon__body,
   .layered-icon__layer {
     position: absolute;
     inset: 0;
-    transition:
-      transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15),
-      filter 0.45s ease;
+    will-change: transform;
   }
 
   .layered-icon__body {
-    transform-style: preserve-3d;
+    transform: scale(calc(1 + var(--open) * 0.06)) rotateX(calc(var(--y) * -14deg)) rotateY(calc(var(--x) * 14deg));
+  }
+
+  /*
+   * Nearer layers (--near: 0, 1, 2) move more and grow a little. Flat moves instead of
+   * translateZ, so the depth does not depend on how each browser nests 3D layers.
+   */
+  .layered-icon__layer {
+    --move: calc(var(--near) * 5px);
+    transform: translate(calc(var(--x) * var(--move)), calc(var(--y) * var(--move)))
+      scale(calc(1 + var(--open) * var(--near) * 0.025));
   }
 
   .layered-icon__shine {
@@ -88,35 +141,6 @@ const { layers, alt } = Astro.props;
       transparent 60%
     );
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-
-  .layered-icon:hover .layered-icon__body {
-    transform: scale(1.06) rotateX(calc(var(--y) * -12deg)) rotateY(calc(var(--x) * 12deg));
-    /* Follow the pointer closely once the icon is open */
-    transition-duration: 0.25s;
-  }
-
-  .layered-icon:hover .layered-icon__layer:nth-child(2) {
-    transform: translateZ(34px);
-    filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.5));
-  }
-
-  .layered-icon:hover .layered-icon__layer:nth-child(3) {
-    transform: translateZ(76px);
-    filter: drop-shadow(0 12px 10px rgba(0, 0, 0, 0.5));
-  }
-
-  .layered-icon:hover .layered-icon__shine {
-    opacity: 1;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .layered-icon .layered-icon__body,
-    .layered-icon .layered-icon__layer:nth-child(n) {
-      transform: none;
-      transition: none;
-    }
+    opacity: var(--open);
   }
 </style>
