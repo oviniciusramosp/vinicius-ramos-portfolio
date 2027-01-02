@@ -286,6 +286,14 @@ export type CaseBlock =
     }
   | {
       /**
+       * Row of short square loops (micro-interactions), each with a caption and a
+       * pause control. Stacked on mobile. With reduced motion they stay on the poster.
+       */
+      type: 'clips';
+      clips: { src: string; poster: string; alt: string; caption: string }[];
+    }
+  | {
+      /**
        * Apple-style ScrollGallery shell (`incentive-gallery-dark` when theme dark).
        * Use for image-first social posts (`kind: 'social'`), phone screenshots
        * (`kind: 'device'` — 1-up mobile / 2-up desktop), articles, or features.
@@ -2195,6 +2203,13 @@ export const projects: Project[] = [
         ],
       },
       {
+        title: 'Small celebrations',
+        paragraphs: [
+          'Checking a goal releases a burst of dots from the check itself. The last goal of the day sets off a wave: it starts under the finger and crosses the row, one goal after the other.',
+          'A product score climbs to its value, like the puck of a strength tester at a fair. It goes from red to green, slows down near the result and can be felt piece by piece. Only scores of 80 or more get a burst, and the climb plays once, the first time a product is opened.',
+        ],
+      },
+      {
         title: 'Where it stands',
         paragraphs: [
           'The dashboard is live. The iPhone app has been submitted to the App Store and is not available yet. It comes with widgets and an Apple Watch app for the next meal, water and goals. The Android version is not out yet.',
@@ -2373,13 +2388,29 @@ export const projects: Project[] = [
       },
       {
         type: 'section',
+        title: 'Small celebrations',
+        paragraphs: [
+          'Checking a goal releases a burst of dots from the check itself. The last goal of the day sets off a **wave**: it starts under the finger and crosses the row, one goal after the other.',
+          'A product score **climbs** to its value, like the puck of a strength tester at a fair. It goes from red to green, slows down near the result and can be felt piece by piece. Only scores of 80 or more get a burst, and the climb plays once, the first time a product is opened.',
+        ],
+      },
+      {
+        type: 'clips',
+        clips: [
+          { src: `${CAROL}/goal-done.mp4`, poster: `${CAROL}/goal-done-poster.jpg`, alt: 'A tap checks the fruit goal and a burst of dots leaves the check', caption: 'One goal done' },
+          { src: `${CAROL}/day-done.mp4`, poster: `${CAROL}/day-done-poster.jpg`, alt: 'The last goal of the day is checked and a wave of dots crosses the four goals', caption: 'The whole day done' },
+          { src: `${CAROL}/product-score.mp4`, poster: `${CAROL}/product-score-poster.jpg`, alt: 'The score of a granola climbs from 0 to 85, from red to green, and ends with a burst', caption: 'A product score climbing' },
+        ],
+      },
+      {
+        type: 'section',
         title: 'Where it stands',
         paragraphs: [
           'The dashboard is live. The iPhone app has been **submitted to the App Store** and is not available yet. It comes with widgets and an **Apple Watch** app for the next meal, water and goals. The Android version is not out yet.',
         ],
       },
     ],
-    note: 'Every patient, name and number on the screens is made up.',
+    note: 'The product is in Portuguese. Its screens were translated for this page, and every patient, name and number is made up.',
   },
 ];
 

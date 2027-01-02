@@ -15,6 +15,8 @@ O mesmo plano alimentar visto dos dois lados: a nutricionista que escreve (dashb
 - Sem métricas, depoimentos ou motivos da cliente: não há fonte confirmada.
 - O app foi enviado para a App Store e ainda não está disponível (janeiro de 2027). Quando for lançado, trocar a seção "Where it stands" e incluir o botão da loja.
 - O app é apresentado como iPhone e Android, com a mesma linguagem visual. Widgets, Apple Watch, Apple Health e Apple Intelligence aparecem só como recursos do iPhone.
+- O produto é em português. As telas foram traduzidas para o inglês só nas capturas, sem mudar o app nem o dashboard, e a nota no fim da página diz isso.
+- "Small celebrations" descreve o que as microinterações fazem. O motivo de cada escolha só entra com fonte confirmada.
 - A identidade visual não é atribuída a ninguém no texto.
 
 ## Imagens (`src/assets/projects/carol-agostini/`)
@@ -29,5 +31,9 @@ Todas vêm dos produtos reais com pacientes inventados. Nunca usar uma tela com 
 | `watch-screens.png` | as três telas do app do Apple Watch, em caixa prata desenhada, com coroa e pulseira |
 | `dash-*.jpg` | dashboard rodando localmente com um banco de teste |
 | `cover.jpg` | montagem do editor de dietas com a tela do app |
+
+As microinterações ficam em `public/projects/carol-agostini/`: `goal-done`, `day-done` e `product-score`, cada uma com `.mp4` (880 × 880, sem som, em loop) e `-poster.jpg`. Foram gravadas no app de verdade, no simulador. O pôster é o que aparece para quem usa "reduzir movimento".
+
+O relógio do Apple Watch foi acertado para 12:10 na imagem, para combinar com a próxima refeição.
 
 A tela do assistente de fotos usa uma parede desenhada no lugar da câmera: nunca usar foto de pessoa real ali.
