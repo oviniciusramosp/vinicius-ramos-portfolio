@@ -404,29 +404,16 @@ const tagList = [
     }
   }
 
-  /*
-   * Carol, one-column cells (tablet and phone): less zoom, and the watch moves
-   * in and up, so both devices fit and the title stays clear of the watch.
-   */
+  /* Carol, one-column cells: a little less zoom, so the watch crown clears the edge */
   @media (max-width: 1100px) {
     .project-card.project-card--slug-carol-agostini {
-      --img-scale: 1.05;
-      --img-scale-hover-back: 1.1;
-      --img-scale-hover-mid: 1.08;
-      --reveal-delta-back: 0.03;
-      --reveal-delta-mid: 0.05;
-    }
-
-    .project-card--slug-carol-agostini .project-card__layer--back :global(.project-card__image) {
-      left: 3.3%;
-    }
-
-    .project-card--slug-carol-agostini .project-card__layer--mid :global(.project-card__image) {
-      top: -10%;
-      left: -4.9%;
+      --img-scale: 1.14;
+      --img-scale-hover-back: 1.19;
+      --img-scale-hover-mid: 1.17;
     }
   }
 
+  /* Carol, mobile: the title sits over a light screen, so the scrim stays full */
   @media (max-width: 768px) {
     .project-card--slug-carol-agostini .project-card__scrim {
       --scrim-opacity-rest: 1;
