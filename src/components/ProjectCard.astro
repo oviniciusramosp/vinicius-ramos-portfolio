@@ -57,6 +57,7 @@ const tagList = [
       `project-card--fit-${fit}`,
       `project-card--slug-${project.slug}`,
       hasFront && 'has-dual-image',
+      project.coverNarrow && 'has-narrow',
       project.soon && 'is-soon',
     ]}
     data-magnetic-visual
@@ -91,6 +92,19 @@ const tagList = [
             />
           )
         }
+        {
+          project.coverNarrow && (
+            <OptimizedImg
+              class="project-card__image project-card__image--narrow"
+              src={project.coverNarrow}
+              alt=""
+              preset="card"
+              loading="lazy"
+              decoding="async"
+              objectFit={fit}
+            />
+          )
+        }
       </div>
       {
         project.coverFront && (
@@ -118,6 +132,19 @@ const tagList = [
                   objectPosition={
                     project.slug === 'booking' ? 'center bottom' : 'center'
                   }
+                />
+              )
+            }
+            {
+              project.coverFrontNarrow && (
+                <OptimizedImg
+                  class="project-card__image project-card__image--narrow"
+                  src={project.coverFrontNarrow}
+                  alt=""
+                  preset="card"
+                  loading="lazy"
+                  decoding="async"
+                  objectFit={fit}
                 />
               )
             }
@@ -399,12 +426,18 @@ const tagList = [
     }
   }
 
-  /* HexBeat: whole object on narrow cells, closer and cut by the edges on the wide one */
-  @media (min-width: 1101px) {
-    .project-card--slug-hexbeat.has-dual-image {
-      --img-scale: 1.5;
-      --img-scale-hover-back: 1.56;
-      --img-scale-hover-mid: 1.55;
+  /* Cards with a recomposed narrow version: only one of the two loads and shows */
+  .project-card.has-narrow :global(.project-card__image--narrow) {
+    display: none;
+  }
+
+  @media (max-width: 1100px) {
+    .project-card.has-narrow :global(.project-card__image:not(.project-card__image--narrow)) {
+      display: none;
+    }
+
+    .project-card.has-narrow :global(.project-card__image--narrow) {
+      display: block;
     }
   }
 

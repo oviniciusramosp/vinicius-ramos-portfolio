@@ -357,6 +357,9 @@ export type Project = {
   cover: string;
   /** Front image layer (Framer Image) — dual-layer parallax when set */
   coverFront?: string;
+  /** The same two layers recomposed for the almost square cells of tablet and phone */
+  coverNarrow?: string;
+  coverFrontNarrow?: string;
   /** Link preview picture, when a cutout cover layer alone would not read as one */
   shareImage?: string;
   /**
@@ -1949,6 +1952,8 @@ export const projects: Project[] = [
       'A boxing rhythm game for Apple Vision Pro. Six pads float in a hexagon in front of the player, light runs to each one on the beat, and bare hands do the punching.',
     cover: `${HEX}/cover.png`,
     coverFront: `${HEX}/cover-front.png`,
+    coverNarrow: `${HEX}/cover-narrow.png`,
+    coverFrontNarrow: `${HEX}/cover-front-narrow.png`,
     shareImage: `${HEX}/share.jpg`,
     imageFit: 'cover',
     size: 'wide',
