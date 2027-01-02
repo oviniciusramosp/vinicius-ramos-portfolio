@@ -48,7 +48,7 @@ const { project } = Astro.props;
 const next = project.nextSlug ? getProject(project.nextSlug) : undefined;
 const useBlocks = Boolean(project.blocks && project.blocks.length > 0);
 /** Prefer front cover layer for share cards; fall back to back cover */
-const ogSource = project.coverFront ?? project.cover;
+const ogSource = project.shareImage ?? project.coverFront ?? project.cover;
 const ogImage =
   (await optimizedUrl(ogSource, { width: 1200, quality: 80, format: 'jpg' })) ?? ogSource;
 
@@ -555,6 +555,42 @@ const jsonLd = jsonLdGraph([
             );
           }
 
+          if (block.type === 'clips') {
+            return (
+              <div class="case__media case-clips">
+                {block.clips.map((clip) => (
+                  <figure class:list={["case-clip", clip.wide && "case-clip--wide"]} data-case-video-block>
+                    <div class="case-video">
+                      <video
+                        src={clip.src}
+                        poster={clip.poster}
+                        aria-label={clip.alt}
+                        muted
+                        loop
+                        playsinline
+                        preload="metadata"
+                        data-case-video
+                        data-case-video-calm
+                      />
+                    </div>
+                    <figcaption class="case-clip__bar">
+                      <span class="case-clip__caption">{clip.caption}</span>
+                      <button
+                        type="button"
+                        class="case-video-block__toggle"
+                        data-case-video-toggle
+                        data-case-video-name={clip.caption}
+                        aria-label={`Pause video: ${clip.caption}`}
+                      >
+                        <ion-icon name="pause" data-case-video-icon aria-hidden="true" />
+                      </button>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            );
+          }
+
           if (block.type === 'video') {
             const showControls = Boolean(block.controls);
             const shellCopy = block.shell === 'copy';
@@ -702,6 +738,9 @@ const jsonLd = jsonLdGraph([
       video.setAttribute('playsinline', '');
       video.setAttribute('webkit-playsinline', '');
 
+      // Clips stay on their poster with reduced motion; the button still plays them
+      if (video.hasAttribute('data-case-video-calm') && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
       const tryPlay = () => {
         if (video.paused) {
           void video.play().catch(() => undefined);
@@ -735,8 +774,10 @@ const jsonLd = jsonLdGraph([
       const sync = () => {
         const paused = video.paused;
         icon.setAttribute('name', paused ? 'play' : 'pause');
-        btn.setAttribute('aria-label', paused ? 'Play video' : 'Pause video');
-        btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+        const name = btn.dataset.caseVideoName;
+        btn.setAttribute('aria-label', `${paused ? 'Play' : 'Pause'} video${name ? `: ${name}` : ''}`);
+        // A label that changes already tells the state: no aria-pressed on named buttons
+        if (!name) btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
       };
 
       btn.addEventListener('click', () => {
@@ -1862,6 +1903,65 @@ const jsonLd = jsonLdGraph([
   .case-video-block__toggle ion-icon {
     font-size: 20px;
     pointer-events: none;
+  }
+
+  /* Micro-interaction loops: one column on mobile, three from tablet up */
+  .case-clips {
+    display: grid;
+    gap: 24px 16px;
+  }
+
+  .case-clip {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .case-clip .case-video {
+    aspect-ratio: 1;
+  }
+
+  .case-clip--wide .case-video {
+    aspect-ratio: 2;
+  }
+
+  .case-clip__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 10px;
+  }
+
+  .case-clip__caption {
+    color: var(--color-text-soft);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  @media (min-width: 810px) {
+    .case-clips {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* Same height as the square beside it: the gap makes two columns a bit wider than 2:1 */
+    .case-clip--wide {
+      grid-column: span 2;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .case-clip--wide .case-video {
+      flex: 1;
+      min-height: 0;
+      aspect-ratio: auto;
+      position: relative;
+    }
+
+    .case-clip--wide video {
+      position: absolute;
+      inset: 0;
+      object-fit: cover;
+    }
   }
 
   /* Live: pair + video share one column with 8px gap (not double section pad) */

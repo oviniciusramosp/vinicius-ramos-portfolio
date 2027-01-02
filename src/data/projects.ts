@@ -286,6 +286,14 @@ export type CaseBlock =
     }
   | {
       /**
+       * Row of short loops (micro-interactions), each with a caption and a pause
+       * control. Square, or 2:1 over two columns when `wide`. Stacked on mobile. With reduced motion they stay on the poster.
+       */
+      type: 'clips';
+      clips: { src: string; poster: string; alt: string; caption: string; wide?: boolean }[];
+    }
+  | {
+      /**
        * Apple-style ScrollGallery shell (`incentive-gallery-dark` when theme dark).
        * Use for image-first social posts (`kind: 'social'`), phone screenshots
        * (`kind: 'device'` — 1-up mobile / 2-up desktop), articles, or features.
@@ -317,6 +325,8 @@ export type Project = {
   cover: string;
   /** Front image layer (Framer Image) — dual-layer parallax when set */
   coverFront?: string;
+  /** Link preview image. Without it, the preview uses a cover layer. */
+  shareImage?: string;
   /**
    * When set, the cover SVG is inlined and its stroked paths draw on card hover.
    * Prefer a single combined SVG (mark + lines) so geometry stays locked.
@@ -367,6 +377,7 @@ const HP = '/projects/hp-printables';
 const VC = '/projects/vibecheck';
 const MOOVE = '/projects/moove';
 const PEPX = '/projects/pepx';
+const CAROL = '/projects/carol-agostini';
 
 export const projects: Project[] = [
 {
@@ -2127,6 +2138,282 @@ export const projects: Project[] = [
         },
       },
     ],
+  },
+  {
+    slug: 'carol-agostini',
+    title: 'Nutri Carol Agostini',
+    year: '2026',
+    tags: ['MOBILE', 'WEB', 'AI'],
+    summary:
+      'An app for the patients of a Brazilian nutritionist, with one visual language for iPhone and Android, and the dashboard she runs her practice on, built around the same meal plan.',
+    cover: `${CAROL}/cover.png`,
+    coverFront: `${CAROL}/cover-front.png`,
+    shareImage: `${CAROL}/share.jpg`,
+    imageFit: 'cover',
+    size: 'wide',
+    priority: 85,
+    href: '/projects/carol-agostini',
+    nextSlug: 'crypto-bros',
+    sections: [
+      {
+        title: 'One plan, two sides of the table',
+        paragraphs: [
+          'A nutritionist writes a diet at a desk. The patient follows it in a kitchen, a restaurant or a supermarket aisle. For Carol Agostini, a nutritionist in Florianópolis, Brazil, I designed and built a product for each side: a dashboard where she runs her practice and an app for her patients, with the same visual language on iPhone and Android.',
+          'I made both on my own, from design to code, with the help of AI. They work on the same plan: when Carol changes an active diet in the dashboard, the patient sees the new version in the app.',
+          'Her home screen opens with the diets still to be built and the days left to deliver each one, then the next appointments.',
+        ],
+      },
+      {
+        title: 'What happens between meals',
+        paragraphs: [
+          'On iPhone, the home screen keeps sleep, water and calories burned side by side. Sleep and calories come from Apple Health. Water is logged in the app, from a widget or on the watch.',
+          'Each card opens its own history, with the average and the days behind it.',
+        ],
+      },
+      {
+        title: 'A day of meals in one grid',
+        paragraphs: [
+          'Carol often prescribes by portions instead of fixed foods: one of protein, two of bread, one of fruit. The diet editor puts that method on screen, with meals as rows, the 15 food groups as columns, and calories and macros added up as she types.',
+        ],
+      },
+      {
+        title: 'Swapping rice for sweet potato',
+        paragraphs: [
+          'A diet is easier to keep when it can bend. In the app, each food opens a list of what can replace it, already converted to the right amount: 100 g of brown rice becomes 160 g of sweet potato.',
+          'Foods that conflict with the patient’s restrictions are left out before the list reaches the phone.',
+        ],
+      },
+      {
+        title: 'A diary that gets an answer',
+        paragraphs: [
+          'Patients log meals with a photo and a few words. In the dashboard, those entries become a wall of photos that Carol can scan between appointments, with a filter for the ones she has not answered.',
+          'Her reaction or comment goes back to the same photo in the app.',
+        ],
+      },
+      {
+        title: 'A score, a menu, a photo',
+        paragraphs: [
+          'Some questions come up when Carol is not around, so the app has a tool for each.',
+          'Product score: scan a barcode and the label becomes a rating from 0 to 100. When Carol has reviewed the product, her score and comment take the place of the computed one.',
+          'Menu check: photograph a restaurant menu and the app ranks the dishes against the meal in the plan. The menu is read on the iPhone, with Apple Intelligence.',
+          'Photo assistant: the phone stands on its own, an outline shows where to stand and a voice guides the four progress photos. Nothing is sent before the patient reviews them.',
+        ],
+      },
+      {
+        title: 'AI on Carol’s side',
+        paragraphs: [
+          'An early version of the dashboard had its own AI chat. I removed it and connected the dashboard to Claude, the assistant Carol can open on her computer or phone. It can read a patient’s record, draft a diet and suggest a menu.',
+          'The limits are part of the design. Carol approves each connection, nothing can be deleted through it, a new diet starts hidden from the patient, and the totals are always recalculated by the dashboard.',
+        ],
+      },
+      {
+        title: 'Small celebrations',
+        paragraphs: [
+          'Checking a goal releases a burst of dots from the check itself. The last goal of the day sets off a wave: it starts under the finger and crosses the row, one goal after the other.',
+          'A product score climbs to its value, like the puck of a strength tester at a fair. It goes from red to green, slows down near the result and can be felt piece by piece. Only scores of 80 or more get a burst, and the climb plays once, the first time a product is opened.',
+        ],
+      },
+      {
+        title: 'Where it stands',
+        paragraphs: [
+          'The dashboard is live. The iPhone app has been submitted to the App Store and is not available yet. It comes with widgets and an Apple Watch app for the next meal, water and goals. The Android version is not out yet.',
+        ],
+      },
+    ],
+    blocks: [
+      {
+        type: 'bento',
+        cells: [
+          {
+            kind: 'device-3d',
+            span: '2x2',
+            screen: `${CAROL}/screen-diet.jpg`,
+            framing: 'wide',
+            alt: 'Diet screen on a 3D iPhone, with the five meals of the day and the water log',
+          },
+          {
+            kind: 'image',
+            src: `${CAROL}/widgets.png`,
+            alt: 'iPhone widgets: water of the day, next meal and goals left',
+            span: '2x2',
+            fit: 'contain',
+            padded: true,
+          },
+          {
+            kind: 'image',
+            src: `${CAROL}/watch-screens.png`,
+            alt: 'Three Apple Watches showing the next meal, water and goals',
+            span: '2x1',
+            fit: 'contain',
+          },
+          {
+            kind: 'image',
+            src: `${CAROL}/dash-progress.jpg`,
+            alt: 'Dashboard chart of weight split into fat and lean mass over five assessments',
+            span: '2x1',
+            fit: 'contain',
+            surface: 'light',
+          },
+        ],
+      },
+      {
+        type: 'section',
+        title: 'One plan, two sides of the table',
+        paragraphs: [
+          'A nutritionist writes a diet at a desk. The patient follows it in a kitchen, a restaurant or a supermarket aisle. For **Carol Agostini**, a nutritionist in Florianópolis, Brazil, I designed and built a product for each side: a **dashboard** where she runs her practice and an **app** for her patients, with the same visual language on iPhone and Android.',
+          'I made both on my own, from design to code, with the help of AI. They work on the same plan: when Carol changes an active diet in the dashboard, the patient sees the new version in the app.',
+          'Her home screen opens with the diets still to be built and the days left to deliver each one, then the next appointments.',
+        ],
+      },
+      {
+        type: 'gallery',
+        layout: 'single',
+        images: [{ src: `${CAROL}/dash-home.jpg`, alt: 'Dashboard home with the diets to build, the next appointments and the week’s birthdays', fit: 'cover', aspect: '1.756' }],
+      },
+      {
+        type: 'section',
+        title: 'What happens between meals',
+        paragraphs: [
+          'On iPhone, the home screen keeps **sleep, water and calories burned** side by side. Sleep and calories come from Apple Health. Water is logged in the app, from a widget or on the watch.',
+          'Each card opens its own history, with the average and the days behind it.',
+        ],
+      },
+      {
+        type: 'scroll-gallery',
+        theme: 'dark',
+        short: true,
+        entrance: false,
+        ariaLabel: 'Health tools on the patient’s home screen',
+        items: (
+          [
+            ['app-home.png', 'Patient’s home screen with sleep, water and calories burned'],
+            ['app-water.png', 'Water over two weeks, with the daily average and the days the goal was met'],
+            ['app-sleep.png', 'A week of sleep, with the hours and the quality of each night'],
+            ['app-calories.png', 'Calories burned over two weeks, with the list of workouts'],
+          ] as const
+        ).map(([file, alt], i) => ({
+          id: `carol-health-${i + 1}`,
+          kind: 'device' as const,
+          image: `${CAROL}/${file}`,
+          imageAlt: alt,
+          label: alt,
+        })),
+      },
+      {
+        type: 'section',
+        title: 'A day of meals in one grid',
+        paragraphs: [
+          'Carol often prescribes by portions instead of fixed foods: one of protein, two of bread, one of fruit. The diet editor puts that method on screen, with meals as rows, the **15 food groups** as columns, and calories and macros added up as she types.',
+        ],
+      },
+      {
+        type: 'gallery',
+        layout: 'single',
+        images: [{ src: `${CAROL}/dash-diet.jpg`, alt: 'Diet editor with meals as rows, food groups as columns and the macros of the day', fit: 'cover', aspect: '1.6' }],
+      },
+      {
+        type: 'section',
+        title: 'Swapping rice for sweet potato',
+        paragraphs: [
+          'A diet is easier to keep when it can bend. In the app, each food opens a list of what can replace it, **already converted to the right amount**: 100 g of brown rice becomes 160 g of sweet potato.',
+          'Foods that conflict with the patient’s restrictions are left out before the list reaches the phone.',
+        ],
+      },
+      {
+        type: 'scroll-gallery',
+        theme: 'dark',
+        short: true,
+        entrance: false,
+        ariaLabel: 'Carol Agostini app screens',
+        items: (
+          [
+            ['app-lunch.png', 'Lunch in the app, with each food, its amount and a comment from Carol'],
+            ['app-swap.png', 'List of foods that can replace brown rice, each with its amount'],
+            ['app-goals.png', 'Month of daily goals: water, fruit, walking and sleep'],
+          ] as const
+        ).map(([file, alt], i) => ({
+          id: `carol-app-${i + 1}`,
+          kind: 'device' as const,
+          image: `${CAROL}/${file}`,
+          imageAlt: alt,
+          label: alt,
+        })),
+      },
+      {
+        type: 'section',
+        title: 'A diary that gets an answer',
+        paragraphs: [
+          'Patients log meals with a photo and a few words. In the dashboard, those entries become a wall of photos that Carol can scan between appointments, with a filter for the ones she has not answered.',
+          'Her reaction or comment goes back to the same photo in the app.',
+        ],
+      },
+      {
+        type: 'gallery',
+        layout: 'single',
+        images: [{ src: `${CAROL}/dash-diaries.jpg`, alt: 'Wall of meal photos sent by patients, some with a reaction and a comment from Carol', fit: 'cover', aspect: '1.6' }],
+      },
+      {
+        type: 'section',
+        title: 'A score, a menu, a photo',
+        paragraphs: [
+          'Some questions come up when Carol is not around, so the app has a tool for each.',
+          '**Product score:** scan a barcode and the label becomes a rating from 0 to 100. When Carol has reviewed the product, her score and comment take the place of the computed one.',
+          '**Menu check:** photograph a restaurant menu and the app ranks the dishes against the meal in the plan. The menu is read on the iPhone, with Apple Intelligence.',
+          '**Photo assistant:** the phone stands on its own, an outline shows where to stand and a voice guides the four progress photos. Nothing is sent before the patient reviews them.',
+        ],
+      },
+      {
+        type: 'scroll-gallery',
+        theme: 'dark',
+        short: true,
+        entrance: false,
+        ariaLabel: 'Product score, menu check and photo assistant',
+        items: (
+          [
+            ['app-product.png', 'Packaged granola with a score of 85 and a comment from Carol'],
+            ['app-menu.png', 'Restaurant menu with its dishes ranked for lunch'],
+            ['app-photos.png', 'Outline that shows where to stand for a progress photo, with a countdown'],
+          ] as const
+        ).map(([file, alt], i) => ({
+          id: `carol-tools-${i + 1}`,
+          kind: 'device' as const,
+          image: `${CAROL}/${file}`,
+          imageAlt: alt,
+          label: alt,
+        })),
+      },
+      {
+        type: 'section',
+        title: 'AI on Carol’s side',
+        paragraphs: [
+          'An early version of the dashboard had its own AI chat. I removed it and connected the dashboard to **Claude**, the assistant Carol can open on her computer or phone. It can read a patient’s record, draft a diet and suggest a menu.',
+          'The limits are part of the design. Carol approves each connection, **nothing can be deleted** through it, a new diet starts hidden from the patient, and the totals are always recalculated by the dashboard.',
+        ],
+      },
+      {
+        type: 'section',
+        title: 'Small celebrations',
+        paragraphs: [
+          'Checking a goal releases a burst of dots from the check itself. The last goal of the day sets off a **wave**: it starts under the finger and crosses the row, one goal after the other.',
+          'A product score **climbs** to its value, like the puck of a strength tester at a fair. It goes from red to green, slows down near the result and can be felt piece by piece. Only scores of 80 or more get a burst, and the climb plays once, the first time a product is opened.',
+        ],
+      },
+      {
+        type: 'clips',
+        clips: [
+          { src: `${CAROL}/goals-done.mp4`, poster: `${CAROL}/goals-done-poster.jpg`, alt: 'Three goals of the day are checked one at a time; each releases a burst of dots and the last one sends a wave across the row', caption: 'One goal at a time, then the whole day', wide: true },
+          { src: `${CAROL}/product-score.mp4`, poster: `${CAROL}/product-score-poster.jpg`, alt: 'The score of a granola climbs from 0 to 85, from red to green, and ends with a burst', caption: 'A product score climbing' },
+        ],
+      },
+      {
+        type: 'section',
+        title: 'Where it stands',
+        paragraphs: [
+          'The dashboard is live. The iPhone app has been **submitted to the App Store** and is not available yet. It comes with widgets and an **Apple Watch** app for the next meal, water and goals. The Android version is not out yet.',
+        ],
+      },
+    ],
+    note: 'The product is in Portuguese. Its screens were translated for this page, and every patient, name and number is made up.',
   },
 ];
 
