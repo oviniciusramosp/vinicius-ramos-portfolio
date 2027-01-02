@@ -325,6 +325,8 @@ export type Project = {
   cover: string;
   /** Front image layer (Framer Image) — dual-layer parallax when set */
   coverFront?: string;
+  /** Link preview image. Without it, the preview uses a cover layer. */
+  shareImage?: string;
   /**
    * When set, the cover SVG is inlined and its stroked paths draw on card hover.
    * Prefer a single combined SVG (mark + lines) so geometry stays locked.
@@ -2144,7 +2146,9 @@ export const projects: Project[] = [
     tags: ['MOBILE', 'WEB', 'AI'],
     summary:
       'An app for the patients of a Brazilian nutritionist, with one visual language for iPhone and Android, and the dashboard she runs her practice on, built around the same meal plan.',
-    cover: `${CAROL}/cover.jpg`,
+    cover: `${CAROL}/cover.png`,
+    coverFront: `${CAROL}/cover-front.png`,
+    shareImage: `${CAROL}/share.jpg`,
     imageFit: 'cover',
     size: 'wide',
     priority: 85,

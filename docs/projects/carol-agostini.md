@@ -30,7 +30,9 @@ Todas vêm dos produtos reais com pacientes inventados. Nunca usar uma tela com 
 | `widgets.png` | os widgets do iPhone, desenhados pelo código deles com dados inventados |
 | `watch-screens.png` | as três telas do app do Apple Watch, em caixa prata desenhada, com coroa e pulseira |
 | `dash-*.jpg` | dashboard rodando localmente com um banco de teste |
-| `cover.jpg` | montagem do editor de dietas com a tela do app |
+| `cover.png` | card da home, camada de trás: iPhone prata em 3D com a tela de nota do produto, fundo transparente |
+| `cover-front.png` | card da home, camada da frente: a nota 85 solta da tela, com sombra, fundo transparente |
+| `share.jpg` | as duas camadas juntas sobre o grafite, para a prévia do link |
 
 As microinterações ficam em `public/projects/carol-agostini/`: `goals-done` (1320 × 660, três metas marcadas uma de cada vez, a última com a onda) e `product-score` (880 × 880), cada uma com `.mp4` (sem som, em loop) e `-poster.jpg`. Foram gravadas no app de verdade, no simulador. O pôster é o que aparece para quem usa "reduzir movimento".
 
