@@ -2244,7 +2244,7 @@ export const projects: Project[] = [
             src: `${CAROL}/watch-screens.png`,
             alt: 'Three Apple Watches showing the next meal, water and goals',
             span: '2x1',
-            fit: 'cover',
+            fit: 'contain',
           },
           {
             kind: 'image',
